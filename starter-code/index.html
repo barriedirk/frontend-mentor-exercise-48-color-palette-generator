@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+
+  <title>Frontend Mentor | Color palette generator</title>
+</head>
+<body>
+
+<!--
+  This file holds the static written content from the design so you don't have to
+  retype it. It is intentionally unstructured. Building the HTML is your job.
+
+  Notes labeled "Dynamic:" mark content that changes with JavaScript: the five
+  colors, which ones are locked, and the palette type you've picked. Text in
+  [square brackets] is a live value that sits inside otherwise-static copy.
+
+  The palette types, their descriptions and the first palette are also in data.json.
+  How each palette type makes its colors is explained in the README.
+
+  A few SVGs take their colors from the current palette. Each fill is a CSS custom
+  property with the first palette as its fallback, so the SVG shows correctly as an
+  <img>, but it only changes color when you put the SVG code inline in your HTML and
+  set the properties:
+    logo.svg (five dots): --swatch-1 to --swatch-5, in swatch order
+    illustration-*.svg (landscapes): --lightest, --light, --mid, --dark, --darkest
+    logo-fellside.svg (Fellside mark): --fellside-sun and --fellside-peak
+
+  The icons are drawn in the design's dark ink. The Lock, copy and tick icons on a
+  swatch switch between light and dark with the hex code, so inline those too and
+  give them stroke="currentColor", or use them as a CSS mask.
+-->
+
+
+<!-- Header -->
+
+<!-- Logo: assets/images/logo.svg (the five dots follow the current palette; use alt="paintbox") -->
+
+<!-- View tabs -->
+Palette
+Preview
+
+<!-- Dark preview toggle: icon button, only shown in Preview -->
+Dark preview
+
+<!-- History: icon buttons -->
+Undo
+Redo
+
+<!-- Copy palette: a labeled button on wider screens, an icon button on phones -->
+Copy palette
+
+
+<!-- Your colors: five swatches -->
+
+<!-- Dynamic: one swatch per color, each with a Lock toggle and its hex code, e.g. "#EEE8DF" -->
+<!-- Lock reads "Lock" when unlocked and "Locked" when locked -->
+Lock
+Locked
+
+<!-- Dynamic: the hex code, which copies the color when clicked -->
+[#EEE8DF]
+
+<!-- In Preview, each color in the strip is labeled with its job on the sample page -->
+Page
+Cards
+Buttons
+Footer
+Text
+
+
+<!-- Controls -->
+
+<!-- Palette type: one option per mode, from data.json. Tablets and up show every mode
+     with its diagram; phones show a single button that opens a menu of the modes -->
+Random
+Anything goes, a surprise every time
+
+Monochrome
+One colour, from light to dark
+
+Analogous
+Calm colours that sit side by side
+
+Complementary
+A colour and its opposite, for strong contrast
+
+Triadic
+A bold mix built from three far‑apart colours
+
+<!-- Caption beside the modes: the selected mode's description, or the hovered mode's name and description -->
+<!-- Dynamic: shown after a new mode is picked, until the next Generate -->
+Press Generate to use it
+
+<!-- Phones: the Palette type button. Its small label reads "Palette type", then "Tap Generate" after a new mode is picked -->
+Palette type
+Tap Generate
+<!-- Dynamic: the selected mode's name, e.g. "Analogous" -->
+
+Generate
+<!-- Keyboard hint beside Generate (not shown on phones) -->
+Space
+
+
+<!-- Toast messages -->
+
+Copied [#B6363F]
+Couldn't copy [#B6363F]. Try again.
+All five colours are locked. Unlock one to get new colours.
+
+<!-- Copy palette messages -->
+Copied as CSS variables
+Copied as hex codes
+Copied a link to this palette
+Couldn't copy the palette. Try again.
+
+
+<!-- Tooltips: mouse and keyboard focus only. Show Ctrl in place of ⌘ off a Mac -->
+
+Undo ⌘Z
+Redo ⇧⌘Z
+Dark preview
+Copy palette
+
+
+<!-- Copy palette menu -->
+
+Copy all five colours as
+
+CSS variables
+<!-- Dynamic: preview of the first variable, e.g. "--color-1: #EEE8DF;" -->
+
+Hex codes
+<!-- Dynamic: preview of the codes, e.g. "#EEE8DF, #D8A38C, #B6363F…" (phones show all five) -->
+
+A link to this palette
+Opens these exact colours
+
+
+<!-- Preview: the Fellside sample page, colored by the current palette -->
+
+<!-- Nav -->
+<!-- Fellside mark: assets/images/logo-fellside.svg -->
+Fellside
+Routes
+Maps
+Journal
+Get the app
+
+<!-- Hero -->
+Find a walk worth the whole weekend
+Fellside plans routes that fit your legs, the weather and the time you've got, with a café or a pub along the way.
+Plan a walk
+See the routes
+<!-- Landscape: assets/images/illustration-hero.svg -->
+
+<!-- Walks -->
+Walks near you this weekend
+See all 240 walks
+
+<!-- Landscape: assets/images/illustration-brackenfold-edge.svg -->
+Brackenfold Edge
+11.2 km · 4 hours · circular
+Hilly
+
+<!-- Landscape: assets/images/illustration-mirefoot-water.svg -->
+Mirefoot Water
+6.5 km · 2 hours · circular
+Easy
+
+<!-- Landscape: assets/images/illustration-hazel-clough.svg -->
+Hazel Clough
+8.4 km · 3 hours · there and back
+Shady in summer
+
+<!-- Footer -->
+Your next walk starts at the front door
+Plan a walk
+
+Fellside
+Walks planned around your legs, the weather and the pub.
+
+Walks
+Near you
+Circular
+Family days out
+
+Company
+About us
+Journal
+Careers
+
+Help
+Walking safely
+Contact
+Get the app
+
+© 2026 Fellside · Privacy · Terms
+
+
+<!-- Screen reader announcements: read out politely, never shown on screen -->
+
+<!-- After Generate. When some colors are locked, add " [2] locked." -->
+New colours: [#EEE8DF, #D8A38C, #B6363F, #87294D, #551B45].
+
+<!-- After picking a mode -->
+[Complementary] picked. Generate to use it.
+
+<!-- The sample page, read as one sentence. Dark preview adds ", set dark" -->
+A sample web page in your colours: [#EEE8DF] for the page, [#551B45] for text, [#D8A38C] for cards, [#B6363F] for buttons and [#87294D] for the footer.
+
+<!-- After Undo and Redo -->
+Undone.
+Redone.
+
+</body>
+</html>
