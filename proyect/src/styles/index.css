@@ -1,0 +1,23 @@
+/**
+ * paintbox — style entrypoint.
+ *
+ * Layer order matters: later layers win. Keep this statement first so every
+ * @layer block below lands in the intended precedence regardless of imports.
+ *
+ *   reset      → normalisation only
+ *   tokens     → design-system custom properties (no selectors with effects)
+ *   base       → element defaults
+ *   components → Atomic Design components (atoms/molecules/organisms)
+ *   utilities  → single-purpose helpers, last word
+ *
+ * `fonts.css` lives in the base layer because @font-face is a document-level
+ * default, not a token.
+ */
+@layer reset, tokens, base, components, utilities;
+
+@import "./reset.css";
+@import "./tokens/primitives.css";
+@import "./tokens/semantic.css";
+@import "./tokens/typography.css";
+@import "./fonts.css";
+@import "./base.css";

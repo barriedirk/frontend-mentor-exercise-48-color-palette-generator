@@ -1,0 +1,57 @@
+/**
+ * Semantic tokens — what components consume.
+ *
+ * Light values live on :root, dark values on [data-theme="dark"]. The app
+ * already has a "Dark preview" toggle that only affects the sample page; give
+ * that subtree `data-theme="dark"` to reuse this switch, and keep the app
+ * chrome on the light theme.
+ *
+ * `--color-on-swatch-*` do NOT change with the theme: they are the ink that
+ * sits on a palette colour, chosen per swatch by contrast, not by theme.
+ */
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    --color-background: var(--neutral-50);
+    --color-surface: var(--neutral-0);
+    --color-surface-alt: var(--neutral-100);
+
+    --color-text: var(--neutral-900);
+    --color-text-muted: var(--neutral-600);
+    --color-divider: var(--neutral-200);
+    --color-border: var(--neutral-500);
+    --color-focus: var(--violet-600);
+    --color-pending: var(--green-700);
+
+    /* On-swatch ink, identical in both themes. */
+    --color-on-swatch-light: var(--neutral-0);
+    --color-on-swatch-dark: var(--neutral-900);
+    --color-on-swatch-light-hover: var(--white-alpha-15);
+    --color-on-swatch-dark-hover: var(--neutral-alpha-15);
+    --color-swatch-edge: var(--neutral-alpha-14);
+
+    --shadow-md: 0 3px 8px var(--neutral-alpha-10);
+    --shadow-lg: 0 10px 24px -2px var(--neutral-alpha-13);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-background: var(--neutral-950);
+    --color-surface: var(--neutral-850);
+    --color-surface-alt: var(--neutral-800);
+
+    --color-text: var(--neutral-75);
+    --color-text-muted: var(--neutral-400);
+    --color-divider: var(--neutral-750);
+    --color-border: var(--neutral-550);
+    --color-focus: var(--violet-300);
+    --color-pending: var(--green-400);
+
+    --color-swatch-edge: var(--neutral-light-alpha-18);
+
+    --shadow-md: 0 3px 8px var(--black-alpha-45);
+    --shadow-lg: 0 10px 24px -2px var(--black-alpha-50);
+  }
+}

@@ -1,0 +1,63 @@
+/**
+ * Type scale — the nine "Text Preset" styles from the Figma style guide.
+ *
+ * Three axes, kept separate on purpose:
+ *   --text-*      size (fluid where the designer made it fluid)
+ *   --leading-*   line height as a unitless ratio
+ *   --tracking-*  letter spacing in em, so it scales with the size
+ *
+ * A component picks one of each; nothing here writes `font-size` for you.
+ * The `Text` atom is the intended consumer, so a size change happens in one
+ * place instead of in every component.
+ *
+ * Fluid values are clamped to the design's real breakpoints (375 → 1440) and
+ * the maximum the preset allows, so the ramp reaches 42px at 1440 without
+ * overshooting on ultra-wide screens.
+ */
+@layer tokens {
+  :root {
+    /* ── Families ──────────────────────────────────────────────────── */
+    --type-family-sans: var(--font-sans);
+    --type-family-display: var(--font-display);
+
+    /* ── Weights ───────────────────────────────────────────────────── */
+    --type-weight-regular: 400;
+    --type-weight-semibold: 600;
+    --type-weight-bold: 700;
+
+    /* ── Sizes ─────────────────────────────────────────────────────── */
+    /* 1 — hero           28 → 44 (42 at 1440) */
+    --text-hero: clamp(28px, 23.07px + 1.315vw, 44px);
+    /* 2 — section title  24 → 32 */
+    --text-display: clamp(24px, 21.18px + 0.751vw, 32px);
+    /* 3 — heading        24 → 28 */
+    --text-heading: clamp(24px, 22.59px + 0.376vw, 28px);
+    /* 4 — subheading     28, solid */
+    --text-subheading: 1.75rem;
+    /* 5 — label large    22, solid */
+    --text-label-lg: 1.375rem;
+    /* 6 — body large     19 */
+    --text-body-lg: 1.1875rem;
+    /* 7 — body           16 */
+    --text-body: 1rem;
+    /* 8 — body small     14 */
+    --text-body-sm: 0.875rem;
+    /* 9 — caption        13 */
+    --text-caption: 0.8125rem;
+
+    /* ── Line heights ──────────────────────────────────────────────── */
+    --leading-hero: 1.05;
+    --leading-display: 1.15;
+    --leading-heading: 1.2;
+    --leading-solid: 1;
+    --leading-body-lg: 1.5;
+    --leading-body: 1.55;
+    --leading-body-sm: 1.45;
+    --leading-caption: 1.3;
+
+    /* ── Tracking ──────────────────────────────────────────────────── */
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0em;
+    --tracking-wide: 0.02em;
+  }
+}

@@ -1,0 +1,83 @@
+/**
+ * Base — element defaults, expressed only in semantic tokens.
+ *
+ * Anything here is "true for the whole document". Component-specific rules
+ * belong in the components layer, never here.
+ */
+@layer base {
+  html {
+    font-family: var(--type-family-sans);
+    font-size: 100%; /* keep rem honest when a user changes their default */
+    line-height: var(--leading-body);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-size: var(--text-body);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--type-family-sans);
+    font-weight: var(--type-weight-bold);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-hero);
+    line-height: var(--leading-hero);
+  }
+
+  h2 {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible, high-contrast focus ring on everything interactive. The offset
+     keeps it clear of the 2px swatch edge where the two would otherwise merge. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--corner-radius-8);
+  }
+
+  ::selection {
+    background-color: var(--color-surface-alt);
+    color: var(--color-text);
+  }
+
+  /* Respect the OS setting; the interaction spec's 120/220/380ms timings are
+     decoration, not information, so zeroing them loses nothing. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* For text that only assistive tech should read — live regions, extra labels
+     on icon buttons, "opens in a new tab"-style context. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

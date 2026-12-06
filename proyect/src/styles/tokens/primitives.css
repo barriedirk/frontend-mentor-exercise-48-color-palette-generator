@@ -1,0 +1,87 @@
+/**
+ * Primitives — raw values only.
+ *
+ * Names and values come from the Figma variable collections:
+ *   Primitives            → colours, aliasing into `Theme`
+ *   Spacing and radius    → --spacing-*, --corner-radius-*
+ *   Motion                → --motion-*
+ *
+ * Never use a primitive directly in a component; use a semantic token from
+ * semantic.css. Primitives exist so the theme can alias them.
+ *
+ * Reserved palette runtime variables (do not reuse these names):
+ *   --swatch-1..5          logo dots, in swatch order
+ *   --lightest..--darkest  sample-page landscapes
+ *   --fellside-sun/peak    Fellside mark
+ *   --color-1..5           export format for "copy as CSS variables"
+ */
+@layer tokens {
+  :root {
+    /* ── Colour primitives ─────────────────────────────────────────── */
+    --neutral-0: #ffffff;
+    --neutral-50: #f7f8f6;
+    --neutral-75: #eef0ee;
+    --neutral-100: #ecefec;
+    --neutral-200: #dde1dd;
+    --neutral-400: #959ca4;
+    --neutral-500: #7a828b;
+    --neutral-550: #737b85;
+    --neutral-600: #545b63;
+    --neutral-750: #33373e;
+    --neutral-800: #2a2e34;
+    --neutral-850: #212429;
+    --neutral-900: #1b1f24;
+    --neutral-950: #17191c;
+
+    --violet-300: #b892f0;
+    --violet-600: #6a2bc9;
+
+    --green-400: #58b374;
+    --green-700: #1e7a3e;
+
+    /* Alpha ramps, kept as rgba so they composite over any swatch colour. */
+    --neutral-alpha-8: rgba(27, 31, 36, 0.078);
+    --neutral-alpha-10: rgba(27, 31, 36, 0.102);
+    --neutral-alpha-13: rgba(27, 31, 36, 0.129);
+    --neutral-alpha-14: rgba(27, 31, 36, 0.14);
+    --neutral-alpha-15: rgba(27, 31, 36, 0.15);
+    --black-alpha-40: rgba(0, 0, 0, 0.4);
+    --black-alpha-45: rgba(0, 0, 0, 0.451);
+    --black-alpha-50: rgba(0, 0, 0, 0.502);
+    --neutral-light-alpha-18: rgba(238, 240, 238, 0.18);
+    --white-alpha-15: rgba(255, 255, 255, 0.15);
+
+    /* ── Spacing ───────────────────────────────────────────────────── */
+    --spacing-0: 0;
+    --spacing-050: 4px;
+    --spacing-100: 8px;
+    --spacing-150: 12px;
+    --spacing-200: 16px;
+    --spacing-250: 20px;
+    --spacing-300: 24px;
+    --spacing-400: 32px;
+    --spacing-500: 40px;
+    --spacing-600: 48px;
+    --spacing-800: 64px;
+    --spacing-1000: 80px;
+
+    /* ── Corner radius ─────────────────────────────────────────────── */
+    --corner-radius-0: 0;
+    --corner-radius-8: 8px;
+    --corner-radius-12: 12px;
+    --corner-radius-16: 16px;
+    --corner-radius-20: 20px;
+    --corner-radius-full: 9999px;
+
+    /* ── Motion ────────────────────────────────────────────────────── */
+    --motion-fast: 120ms; /* tooltip delay */
+    --motion-base: 220ms; /* hover, press, selection, toast */
+    --motion-slow: 380ms; /* new colours: the pour, sample-page cross-fade */
+    --motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-stagger: 60ms; /* per-well pour offset (interaction spec) */
+
+    /* ── Type families ─────────────────────────────────────────────── */
+    --font-sans: "Funnel Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Funnel Display", "Funnel Sans", system-ui, sans-serif;
+  }
+}
