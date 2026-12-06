@@ -252,3 +252,34 @@ Let's discuss the approach first. There are a few patterns for dark mode:
 Each has trade-offs around complexity, persistence, and respecting user preferences.
 
 Which approach interests you? Once you decide, we can discuss the implementation steps."
+
+
+# Arquitectura del Proyecto: Atomic Design
+
+Al generar o modificar interfaz de usuario (UI), debes seguir estrictamente la metodología **Atomic Design**, usando el skill `modern-web-guidance` para priorizar HTML semántico nativo y CSS moderno.
+
+## Estructura de Carpetas
+Organiza todos los componentes dentro de `src/components/` respetando esta jerarquía:
+
+1. **`atoms/` (Átomos):**
+   - Elementos básicos e indivisibles basados en etiquetas **HTML nativas** (`<button>`, `<input>`, `<select>`, `<label>`, `<dialog>`, `<img>`, textos).
+   - Deben aceptar variantes (ej. `variant="primary | secondary | ghost"`, `size="sm | md | lg"`) mediante atributos `data-*`, clases CSS o props.
+   - **Prohibido** incluir lógica de negocio o importar otros componentes.
+
+2. **`molecules/` (Moléculas):**
+   - Combinación funcional de 2 o más átomos (ej. un campo de búsqueda = `Input` + `Button`; un ítem de menú; una tarjeta de paleta de color).
+   - Solo pueden importar desde `atoms/`.
+
+3. **`organisms/` (Organismos):**
+   - Secciones complejas de la interfaz formadas por moléculas y átomos (ej. `Navbar`, `Sidebar`, `FormularioRegistro`, `ColorPalettePicker`).
+   - Pueden importar desde `molecules/` y `atoms/`.
+
+4. **`templates/` (Plantillas):**
+   - Estructuras de página (layouts con CSS Grid / Flexbox) que definen dónde va cada organismo, usando datos de prueba o slots.
+
+5. **`pages/` (Páginas):**
+   - Vistas finales que conectan las plantillas con los datos reales de la aplicación.
+
+## Reglas de Generación
+- Antes de crear un componente nuevo, revisa si ya existe un átomo o molécula reutilizable en su carpeta correspondiente.
+- Usa siempre elementos nativos de HTML5 (`<dialog>` para modales, `popover` para menús desplegables, `<select>` o `<datalist>`) en lugar de construirlos con `<div>`.
