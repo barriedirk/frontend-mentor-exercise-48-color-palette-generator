@@ -30,6 +30,7 @@ tenga que releer el diseño.
 | Organismo `PaletteTypeMenu` (popover column/landscape) + stories | ✅ |
 | Organismo `CopyPaletteMenu` (popover menu/sheet/landscape) + `lib/clipboard` + stories | ✅ |
 | Molécula `SwatchLock` (labelled/icon/compact/compact-small) + stories | ✅ |
+| Molécula `SwatchCopyHex` (large/small, copiado, icono opcional) + stories | ✅ |
 | Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts`, `clipboard.ts` hechos) |
 | Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
@@ -79,6 +80,7 @@ proyect/
 │   │   ├── molecules/PaletteTypeButton/             # trigger del menú (2 anchos + pending)
 │   │   ├── molecules/CopyOption/                    # fila del menú de copiar (formato + preview)
 │   │   ├── molecules/SwatchLock/                    # toggle de un color (4 tamaños)
+│   │   ├── molecules/SwatchCopyHex/                 # hex + icono de copiar (1 control)
 │   │   ├── organisms/PaletteTypePicker/             # fieldset de los 5 modos
 │   │   ├── organisms/PaletteTypeMenu/               # trigger + popover (column / landscape)
 │   │   ├── organisms/CopyPaletteMenu/               # trigger + popover (menu / sheet / landscape)
@@ -816,7 +818,66 @@ Decisiones:
   compact y compact-small (default y locked), foco, toggle controlado y la
   galería de los dos inks.
 
-### 6.10 Stories
+### 6.10 `Swatch copy hex` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/SwatchCopyHex` | Código hex + icono de copiar como un solo botón |
+| `molecules/SwatchCopyHex/SwatchCopyHex.stories.tsx` | 8 stories; dos tamaños, copiado, sin icono, foco, acción y galería |
+
+El set `Copy hex` (`6:320`) tiene 16 variantes: `Ink` (dark/light) × `Size`
+(large/small) × `State` (default/hover/focus/copied). El componente cubre las
+tres dimensiones:
+
+| Tamaño | Alto | Padding | Gap | Código | Aro del icono | Icono |
+|---|---|---|---|---|---|---|
+| `large` | 40 | 8 | 4 | 28/600/28, tracking 0.56px | 36 | 20 |
+| `small` | 40 | 4 | 4 | 22/700/22 | 28 | 20 |
+
+El ancho lo pone el contenido, como en Figma: 186 para el `#EEE8DF` grande,
+145 para el pequeño con icono y 113 para el strip donde el icono no se dibuja.
+El código conserva 4px de padding propio, y el `0.02em` del preset de Figma.
+
+Decisiones:
+
+- **Nombre `SwatchCopyHex`.** Es el paralelo de `SwatchLock` (dónde vive +
+  qué hace) y evita que `CopyHex` se confunda con el organismo del menú. Las
+  alternativas `SwatchHex` (no dice que copia) y `HexCopyButton` (describe la
+  etiqueta, no el contexto) se descartaron.
+- **Un solo control.** El código y el icono no son dos botones: un tab stop,
+  un `onClick` y un nombre accesible "Copy #EEE8DF". El verbo va en un
+  `sr-only` delante del código visible, de modo que el nombre contiene el texto
+  en pantalla; el icono es decorativo y no añade un segundo nombre.
+- **`copied` es controlado y el componente no toca el portapapeles.** Igual
+  que `CopyOption`, dibuja el tick cuando la página confirma que la copia
+  funcionó. El temporizador de 1.2s y el toast viven en la página; así un fallo
+  del portapapeles nunca puede enseñar un tick ni decir "Copied".
+- **El icono es opcional (`showIcon`).** En Figma el strip oculta el botón de
+  copiar de la instancia; no es una propiedad del tamaño. Por eso `size` y
+  `showIcon` son ejes separados: el strip usa `small` + `showIcon={false}`, y
+  el resto de tamaños mantienen el icono.
+- **Hover con subrayado y aro.** El subrayado es `text-decoration` de 2px con
+  `text-underline-offset: 3px`, no un borde: sigue a los glifos y sobrevive a
+  forced-colors y al zoom del texto. El aro del icono se rellena con la tinta
+  del swatch al 15%. Ambos viven en `@media (hover: hover) and (pointer:
+  fine)`, para que un tap táctil no deje el hover pegado.
+- **Foco con el anillo de tinta.** Las mismas tres bandas que el Lock (2px
+  tinta, 3px blanco, 2px tinta) en `::after` con `inset: -7px`; el outline
+  violeta compartido se sustituye, no se suma. En forced-colors se usa un
+  outline real.
+- **Sin story de hover.** `userEvent.hover()` no activa `:hover`; se verificó
+  con Playwright y ratón real: subrayado `underline` de 2px, `offset` 3px y
+  relleno `rgba(27, 31, 36, 0.15)` al pasar por el icono. Las stories congelan
+  los estados que sí se pueden montar.
+- **Medidas contra el `.fig`.** `compare_image` con umbral 16 y el ancho fijado
+  al del diseño: large 3.2% total / **0.2% no-texto**, hover 3.2% / 0.17%,
+  copied **0% no-texto**, small 4.3% / 0.75%, strip 4.3% / **0% no-texto**. El
+  resto son bordes de glifo: la fuente del navegador no rasteriza exactamente
+  como Figma, pero las cajas, el icono, el tick y el anillo caen donde toca.
+- **8 stories:** default, copied, light, small, strip sin icono, foco, acción
+  controlada y galería de los dos inks.
+
+### 6.11 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -876,10 +937,10 @@ cosa**:
    (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1), todo `Palette type`
    (§6.4), `molecules/PaletteTypeButton` (§6.5), `molecules/CopyOption`
    (§6.6), `organisms/PaletteTypeMenu` (§6.7), `organisms/CopyPaletteMenu`
-   (§6.8), `molecules/SwatchLock` (§6.9) y `lib/clipboard`. Siguiente: la
-   molécula `Swatch` (columna/fila/strip compacto, con hex y lock), la barra de
-   cabecera (tabs con roving tabindex, undo/redo, toggles) y el `Toast` de
-   página.
+   (§6.8), `molecules/SwatchLock` (§6.9), `molecules/SwatchCopyHex` (§6.10) y
+   `lib/clipboard`. Siguiente: la molécula `Swatch` (columna/fila/strip
+   compacto, con hex, lock y el cableado de copia), la barra de cabecera (tabs
+   con roving tabindex, undo/redo, toggles) y el `Toast` de página.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas

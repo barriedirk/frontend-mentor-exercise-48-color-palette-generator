@@ -1,0 +1,21 @@
+.swatch-copy-hex-demo {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-200);
+  border-radius: var(--corner-radius-12);
+}
+
+.swatch-copy-hex-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+}
+
+.swatch-copy-hex-gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-150);
+  padding: var(--spacing-200);
+  border-radius: var(--corner-radius-12);
+}

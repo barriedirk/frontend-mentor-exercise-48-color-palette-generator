@@ -1,0 +1,133 @@
+/**
+ * SwatchCopyHex — a swatch's code and its copy icon as one control.
+ *
+ * Figures come from the `Copy hex` component set in
+ * `figma/color-palette-generator.fig`:
+ *
+ *               height  padding  gap  code        icon target  icon
+ *   large       40      8        4    28/600/28   36           20
+ *   small       40      4        4    22/700/22   28           20
+ *
+ * The width is the content's: 186 for the large #EEE8DF, 145 for the small
+ * one, and 113 for the small strip where the icon is hidden. The code keeps
+ * the design's 4px inline padding and 0.02em tracking, and the icon target is
+ * a circle that only shows on hover.
+ *
+ * Ink is per swatch, not per theme: `dark` sits on a light colour and `light`
+ * on a dark one, with the matching 15% hover wash. Both the code and the icon
+ * follow it, like the lock beside them.
+ *
+ * Focus is the design's ink ring: 2px dark ink, 3px light separator, 2px dark
+ * ink, 7px outside the control. A three-band ring needs a pseudo-element; it
+ * is the same recipe the lock uses. Forced colours get a real outline instead,
+ * because the shadow ring disappears there.
+ */
+@layer components {
+  .swatch-copy-hex {
+    --_ink: var(--color-on-swatch-dark);
+    --_hover: var(--color-on-swatch-dark-hover);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-050);
+    min-block-size: 40px;
+    padding-inline: var(--spacing-100);
+    border: 0;
+    border-radius: var(--corner-radius-full);
+    background-color: transparent;
+    color: var(--_ink);
+    font-family: var(--type-family-display);
+    font-size: var(--text-subheading);
+    font-weight: var(--type-weight-semibold);
+    line-height: var(--leading-solid);
+    /* The design's text preset tracks the code at 0.56px on 28px (0.02em). */
+    letter-spacing: var(--tracking-wide);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .swatch-copy-hex[data-ink="light"] {
+    --_ink: var(--color-on-swatch-light);
+    --_hover: var(--color-on-swatch-light-hover);
+  }
+
+  .swatch-copy-hex__value {
+    padding-inline: var(--spacing-050);
+  }
+
+  .swatch-copy-hex__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--corner-radius-full);
+    transition: background-color var(--motion-base) var(--motion-standard);
+  }
+
+  /* ── Small ───────────────────────────────────────────────────────── */
+  .swatch-copy-hex[data-size="small"] {
+    padding-inline: var(--spacing-050);
+    font-size: var(--text-label-lg);
+    font-weight: var(--type-weight-bold);
+  }
+
+  .swatch-copy-hex[data-size="small"] .swatch-copy-hex__icon {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+
+  /* ── Hover ───────────────────────────────────────────────────────── */
+  /* The design underlines the code and fills the icon's circle. The underline
+     is text decoration, not a border, so it follows the glyphs and survives
+     forced colours and text zoom. Only fine pointers get either treatment:
+     on touch a tap should not leave the hover picture behind. */
+  @media (hover: hover) and (pointer: fine) {
+    .swatch-copy-hex:hover .swatch-copy-hex__value {
+      text-decoration-line: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .swatch-copy-hex:hover .swatch-copy-hex__icon {
+      background-color: var(--_hover);
+    }
+  }
+
+  /* ── Focus ───────────────────────────────────────────────────────── */
+  .swatch-copy-hex:focus-visible {
+    outline: none;
+  }
+
+  .swatch-copy-hex::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 2px var(--color-on-swatch-dark),
+      inset 0 0 0 5px var(--color-on-swatch-light),
+      inset 0 0 0 7px var(--color-on-swatch-dark);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .swatch-copy-hex:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* ── Forced colours ──────────────────────────────────────────────── */
+  @media (forced-colors: active) {
+    .swatch-copy-hex::after {
+      display: none;
+    }
+
+    .swatch-copy-hex:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}
