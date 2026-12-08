@@ -25,6 +25,8 @@ tenga que releer el diseño.
 | Átomo `Icon` (18 glifos, 2 tamaños) + stories | ✅ |
 | Átomo `Button` (3 pieles, cubre Tab / Header / Generate) + stories | ✅ |
 | `PaletteType`: moléculas `PaletteTypeOption` / `PaletteTypeCaption` + organismo `PaletteTypePicker` + stories | ✅ |
+| Molécula `PaletteTypeButton` (2 anchos, open/pending) + stories | ✅ |
+| Molécula `CopyOption` (fila del menú de copiar, estado copied) + stories | ✅ |
 | Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts` hecho) |
 | Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
@@ -71,6 +73,8 @@ proyect/
 │   │   ├── molecules/Logo/                          # wordmark + dots + stories
 │   │   ├── molecules/PaletteTypeOption/             # un radio, 4 tamaños
 │   │   ├── molecules/PaletteTypeCaption/            # nombre + descripción + hint
+│   │   ├── molecules/PaletteTypeButton/             # trigger del menú (2 anchos + pending)
+│   │   ├── molecules/CopyOption/                    # fila del menú de copiar (formato + preview)
 │   │   ├── organisms/PaletteTypePicker/             # fieldset de los 5 modos
 │   │   ├── templates/ pages/                        # vacías, por ahora
 │   ├── dev/                 # TokensPreview + su story: smoke test del token layer
@@ -156,6 +160,10 @@ de la ilustración, no al documento.
 | `--color-border` | neutral-500 | neutral-550 |
 | `--color-focus` | violet-600 | violet-300 |
 | `--color-pending` | green-700 | green-400 |
+
+El hover de `Palette type button` usa `--color-divider` **como relleno**: así lo
+vincula Figma (`color/divider`), un paso más oscuro que `surface-alt`. No se
+añadió un token de hover que el diseño no define.
 
 `--color-on-swatch-light` / `--color-on-swatch-dark` y sus `-hover` **no cambian
 con el tema**: son la tinta que se elige por contraste contra el color del
@@ -467,7 +475,112 @@ Decisiones:
   Son el mismo átomo con otro layout; tenerlos ya evita duplicar el control
   cuando llegue el popover.
 
-### 6.5 Stories
+### 6.5 `Palette type button` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/PaletteTypeButton` | `<button>` nativo con diagrama, hint, nombre y chevron; props `layout` y `pending` |
+
+El set `Palette type button` (`16:830`) tiene tres ejes: `Layout` (Default /
+Rail), `State` (Default / Hover / Focus / Open) y `Waiting` (Off / On). El
+estado **no** es una prop: `Open` sale de `aria-expanded`, y `Hover` / `Focus`
+del navegador.
+
+| Layout | ancho | alto | padding | gap | texto | diagrama | chevron |
+|---|---|---|---|---|---|---|---|
+| `default` | 236 | 48 | 4 / 16 / 4 / 12 | 8 | 148 | 24 | 20 |
+| `rail` | 176 | 48 | 4 / 12 / 4 / 8 | 4 | 104 | 24 | 20 |
+
+Hint 13/700 con tracking 0.02em en `text-muted`; nombre 14/700 en `text`.
+Default `surface-alt`; hover relleno `divider` y el hint sube a `text`; open con
+aro interior 2px `text-muted`; focus 3px `focus` a 2px. `pending` cambia el hint
+a "Tap Generate" y lo pinta con `--color-pending`.
+
+Decisiones:
+
+- **El anillo de abierto sale de `aria-expanded`.** Igual que `Button` deriva
+  "on" de `aria-pressed` / `aria-selected`, aquí no hay un `open` visual que
+  pueda desincronizarse de lo que se anuncia. La molécula pone
+  `aria-expanded={false}` por defecto: siempre es un disclosure. Quien compone
+  el popover pasa `aria-controls`, `onClick` y el estado; aquí no se guarda
+  estado.
+- **`pending`, no `waiting`.** La prop usa el vocabulario que ya comparten
+  `PaletteTypeCaption` y `--color-pending`; en Figma el eje se llama `Waiting`.
+- **Anchos con `min-inline-size`, no `inline-size`.** El diseño fija 236/176
+  porque reserva sitio para el nombre más largo. Con `min-*` la medida es la
+  misma para los cinco modos y el control puede crecer un píxel antes que
+  recortar "Complementary"; además una plantilla puede estirarlo.
+- **El nombre accesible es el texto visible.** Un `aria-label` fijo se probó y
+  axe lo rechaza (`label-content-name-mismatch`) en cuanto el hint dice "Tap
+  Generate". Ahora el botón se llama "Palette type Analogous" o "Tap Generate
+  Analogous", exactamente lo que se lee. El anuncio "Complementary picked.
+  Generate to use it." sigue siendo de la página; el botón solo dice qué modo
+  muestra.
+- **El `{" "}` al final del hint no es un descuido.** Axe concatena los dos
+  spans sin espacio al comprobar `label-content-name-mismatch` y obtendría
+  "typeAnalogous"; el espacio final (recortado al renderizar) hace que el texto
+  visible tokenice igual que el nombre.
+- **Sin story de hover.** `:hover` es del navegador y `userEvent.hover()` no
+  mueve el puntero real: el fondo no cambia en el test (comprobado). Se revisa a
+  mano; lo que sí se congela es `Open`, `Focus`, `Pending` y las dos anchuras.
+- **Medidas verificadas contra el `.fig`:** `compare_image` da 0.24–0.32 % de
+  píxeles distintos (un borde de glifo de "Analogous") en Default, Rail,
+  Pending y Open, y 0.15 % en Hover y Hover+Waiting (con puntero real); diagrama,
+  texto y chevron caen donde el diseño (≤ 0.2 px).
+- **El menú no vive aquí.** Esta molécula es solo el trigger. El popover que
+  combina `PaletteTypeButton` + `PaletteTypePicker` (`row-compact`) será el
+  organismo siguiente; por eso el botón no importa el picker.
+
+### 6.6 `Copy option` — molecule ✅
+
+Un `<button>` nativo con título y preview: la fila del `Copy palette menu`
+(`383:1129`), que ofrece **CSS variables**, **Hex codes** y **A link to this
+palette**.
+
+| Alto | Padding | Gap | Radio | Tipo |
+|---|---|---|---|---|
+| 61 | 8 / 12 | 12 | 12 | 16/700 sobre 14/400 |
+
+Estados del set: `Default`, `Hover` (`surface-alt`), `Copied` (icono `check` de
+20px junto al título) y `Focus`. El componente es controlado (`format`,
+`preview`, `copied`): quien lo usa decide el ancho —la fila llena su menú— y
+enciende `copied` solo si el clipboard resolvió. El toast anuncia "Copied as CSS
+variables"; la fila no anuncia nada por su cuenta.
+
+Decisiones:
+
+- **El título visible es el nombre; el preview es la descripción.** El nombre
+  sale del contenido; el preview visible va `aria-hidden` y el texto completo
+  viaja en un `<span hidden>` referenciado con `aria-describedby`, el mismo
+  patrón que `PaletteTypeOption`. Sin ese reparto, el nombre de cada opción
+  sería una línea de CSS, y con `aria-describedby` sobre el preview visible axe
+  vería texto visible fuera del nombre (`label-content-name-mismatch`).
+- **El preview se trunca con puntos suspensivos, no se corta.** El texto
+  completo sigue en el DOM y en la descripción, así que el payload se copia
+  entero aunque el menú sea estrecho. El título también trunca para no romper a
+  mitad de glifo.
+- **`copied` pertenece a la página, no al componente.** Como `aria-expanded` en
+  `PaletteTypeButton`: si el clipboard falla, la página nunca enciende el check,
+  así que el dibujo no puede contradecir el resultado. Limpiarlo (a la vez que
+  el toast) también es de la página.
+- **El check es decorativo.** `Icon` ya aplica `aria-hidden` sin `label`, y el
+  nombre no cambia al copiar.
+- **Hover con `surface-alt`.** Es la vinculación de Figma para esta fila,
+  distinta del `divider` del trigger de paletas; se respeta el diseño y se anota
+  para que no parezca una inconsistencia.
+- **Focus del sistema.** Figma dibuja el anillo a 5px; usamos el compartido de
+  3px a 2px para que el foco sea igual en todos los controles.
+- **Medidas verificadas:** 256×61.1, padding 8/12, radio 12, título 16/700
+  (24.8) y preview 14/400 (20.3). `compare_image` da 0.5–0.9 % de píxeles
+  distintos, todos de texto (bordes de glifo por el redondeo de 0.2px entre la
+  línea de Figma y la de CSS); en Hover la diferencia no textual es 0 %.
+- **Sin story de hover**, por la misma razón que en `PaletteTypeButton`: se
+  comprobó con puntero real y el fondo da `--color-surface-alt`.
+- **El menú no vive aquí.** El organismo `Copy palette menu` (tres
+  `CopyOption`, cabecera y toast) es el siguiente paso; esta molécula no lo
+  importa.
+
+### 6.7 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -524,10 +637,12 @@ cosa**:
 6. Tokens de runtime: escribir `--swatch-N` y los 5 roles en el `<html>` o en el
    contenedor de la paleta según cambie el estado.
 7. Átomos → moléculas → organismos → `PalettePage`. Hechos: `atoms/Icon`
-   (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1) y todo `Palette type`
-   (§6.4). Siguiente: el botón `Palette type button` + su menú (popover con
-   `row-compact`), la barra de cabecera (tabs con roving tabindex, undo/redo,
-   toggles) y la molécula de swatch.
+   (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1), todo `Palette type`
+   (§6.4), `molecules/PaletteTypeButton` (§6.5) y `molecules/CopyOption`
+   (§6.6). Siguiente: los dos menús popover —`Palette type` con
+   `PaletteTypePicker` (`row-compact`) y `Copy palette menu` con las tres
+   `CopyOption` y su toast—, la barra de cabecera (tabs con roving tabindex,
+   undo/redo, toggles) y la molécula de swatch.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas

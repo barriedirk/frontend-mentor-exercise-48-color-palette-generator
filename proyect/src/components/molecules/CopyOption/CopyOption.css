@@ -1,0 +1,103 @@
+/**
+ * CopyOption — one row of the `Copy palette menu`.
+ *
+ * Figures come from the `Copy option` component set in
+ * `figma/color-palette-generator.fig`:
+ *
+ *   height  padding  gap  radius  type
+ *   61      8/12     12   12      16/700 over 14/400
+ *
+ * The design draws the row at 256 and every instance inside a menu is that
+ * same row, so here it fills its container: the menu decides the width, and
+ * the preview truncates instead of pushing the row wider. The title truncates
+ * too, so a narrow menu never clips a word mid-glyph.
+ *
+ * Hover is the design's `surface-alt` fill (not `divider` like the palette-type
+ * trigger: both bindings come from the same file). The `Copied` check is added
+ * beside the title and the toast announces the result; this row stays silent,
+ * so a failed clipboard is not contradicted by the option.
+ */
+@layer components {
+  .copy-option {
+    display: flex;
+    inline-size: 100%;
+    padding: var(--spacing-100) var(--spacing-150);
+    border: 0;
+    border-radius: var(--corner-radius-12);
+    background-color: transparent;
+    color: var(--color-text);
+    font-family: var(--type-family-sans);
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+
+    /* Transparent at rest, not `none`: the focus ring fades in from here. */
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+
+    transition: background-color var(--motion-base) var(--motion-standard);
+  }
+
+  .copy-option svg {
+    flex: none;
+  }
+
+  .copy-option__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The check sits at the far edge, so the title row stretches. */
+  .copy-option__format-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-150);
+    min-inline-size: 0;
+  }
+
+  .copy-option__format {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-size: var(--text-body);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-normal);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The design truncates the sample at the row edge; the full text stays in the
+     DOM, so the description and the clipboard payload are never shortened. */
+  .copy-option__preview {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+    font-weight: var(--type-weight-regular);
+    line-height: var(--leading-body-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Hover ───────────────────────────────────────────────────────── */
+  .copy-option:hover:not(:disabled) {
+    background-color: var(--color-surface-alt);
+  }
+
+  /* ── Focus ───────────────────────────────────────────────────────── */
+  /* The shared 3px ring at 2px. Figma draws this row's ring 5px outside; the
+     system's offset wins so focus looks the same on every control. */
+  .copy-option:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* ── Disabled ────────────────────────────────────────────────────── */
+  .copy-option:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}

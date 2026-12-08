@@ -1,0 +1,26 @@
+/* The row fills its container, so stories give it the design's 256px column. */
+.copy-option-frame {
+  inline-size: 256px;
+}
+
+/* The desktop `Copy palette menu`: a 267px column inside its padding. */
+.copy-option-menu {
+  display: flex;
+  flex-direction: column;
+  inline-size: 267px;
+  padding: var(--spacing-050);
+  border-radius: var(--corner-radius-16);
+  background-color: var(--color-surface);
+}
+
+/* Narrower than the longest payload, to show the ellipsis. */
+.copy-option-narrow {
+  inline-size: 200px;
+}
+
+.copy-option-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-050);
+  inline-size: 256px;
+}
