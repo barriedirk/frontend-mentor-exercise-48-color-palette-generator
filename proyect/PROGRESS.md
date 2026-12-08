@@ -29,6 +29,7 @@ tenga que releer el diseño.
 | Molécula `CopyOption` (fila del menú de copiar, estado copied) + stories | ✅ |
 | Organismo `PaletteTypeMenu` (popover column/landscape) + stories | ✅ |
 | Organismo `CopyPaletteMenu` (popover menu/sheet/landscape) + `lib/clipboard` + stories | ✅ |
+| Molécula `SwatchLock` (labelled/icon/compact/compact-small) + stories | ✅ |
 | Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts`, `clipboard.ts` hechos) |
 | Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
@@ -77,6 +78,7 @@ proyect/
 │   │   ├── molecules/PaletteTypeCaption/            # nombre + descripción + hint
 │   │   ├── molecules/PaletteTypeButton/             # trigger del menú (2 anchos + pending)
 │   │   ├── molecules/CopyOption/                    # fila del menú de copiar (formato + preview)
+│   │   ├── molecules/SwatchLock/                    # toggle de un color (4 tamaños)
 │   │   ├── organisms/PaletteTypePicker/             # fieldset de los 5 modos
 │   │   ├── organisms/PaletteTypeMenu/               # trigger + popover (column / landscape)
 │   │   ├── organisms/CopyPaletteMenu/               # trigger + popover (menu / sheet / landscape)
@@ -747,7 +749,74 @@ Decisiones:
   Escape/light dismiss se comprobó con Playwright y entrada real, porque
   `userEvent` no los dispara.
 
-### 6.9 Stories
+### 6.9 `Swatch lock` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/SwatchLock` | Toggle de un color: padlock + palabra/hex, cuatro tamaños |
+| `molecules/SwatchLock/SwatchLock.stories.tsx` | 11 stories; los cuatro tamaños, locked, foco, toggle y galería |
+
+El set `Lock` (`6:215`) tiene cuatro tamaños. El componente los cubre todos
+porque el mismo control aparece en la columna, en la fila de escritorio y en
+los dos strips de Preview:
+
+| Tamaño | Caja | Dot | Icono | Palabra |
+|---|---|---|---|---|
+| `labelled` | 122 × 40, radio full | — | 20 | "Lock" / "Locked", 19/700 |
+| `icon` | 40 × 40, radio full | — | 20 | oculta (`sr-only`) |
+| `compact` | llena el tile (64 × 56 en el set) | 32 | 20 | oculta |
+| `compact-small` | llena el tile (64 × 56 en el set) | 20 | 16 | oculta |
+
+`compact` y `compact-small` no fijan su caja: el strip móvil les da 64 × 56 y
+la fila de paisaje solo 29.4 de alto. Por eso el control llena el ancho y el
+alto del swatch. El punto grande es el área que se rellena al bloquear; el
+color sigue viéndose alrededor.
+
+Estados: `Default` (borde interior 2px de tinta), `Hover` (tinta al 15%),
+`Locked` (relleno de tinta y contenido en la tinta opuesta; en compact solo se
+rellena el dot) y `Focus` (anillo de tinta). La tinta es del swatch, no del
+tema: `ink="dark"` sobre colores claros y `light` sobre oscuros, con los tokens
+`--color-on-swatch-*`.
+
+Decisiones:
+
+- **`aria-pressed` y la palabra salen de la misma prop.** `locked` pinta el
+  estado y pone `aria-pressed`; no hay un flag visual que pueda contradecir lo
+  que se anuncia. El nombre accesible se compone del texto visible ("Lock" /
+  "Locked") más el hex en `sr-only`: "Lock #EEE8DF". Un `aria-label` fijo se
+  leería igual, pero podría separarse de la palabra en pantalla.
+- **Los dos padlocks están en el DOM.** Uno se oculta con CSS. Así el hover
+  puede enseñar el siguiente estado sin estado de React: cerrado sobre un
+  Lock abierto, abierto sobre uno bloqueado. La regla vive en
+  `@media (hover: hover) and (pointer: fine)`, para que un tap no deje el
+  padlock equivocado.
+- **El borde es un `box-shadow` interior, no un `border`.** Figma dibuja el
+  stroke dentro del frame; un borde CSS de 2px se comería 2px del ancho de
+  contenido. Con la sombra interior el contenido conserva los 90px del diseño
+  y el botón sigue midiendo 122. El `locked` de `labelled` mide 122.36 reales
+  (la palabra "Locked" es 0.36px más ancha que el hueco de Figma), sin recorte.
+- **El foco es el anillo del diseño, no el violeta compartido.** Tres bandas:
+  2px de tinta, 3px del blanco on-swatch como separador y 2px de tinta. Se
+  dibuja en `::after` con `inset: -7px`; el `box-shadow` del botón no puede
+  hacerlo sin pelearse con el borde interior. En `compact` el radio del anillo
+  es 19 (12 + 7). En forced-colors se sustituye por un `outline` real, porque
+  las sombras desaparecen.
+- **Sin story de hover.** `userEvent.hover()` no activa `:hover` (comprobado:
+  el icono no cambia). El hover real se verificó con Playwright y ratón
+  confiable: relleno 15%, padlock cerrado al pasar por el desbloqueado, abierto
+  al pasar por el bloqueado. Las stories sí congelan foco, toggle y los cuatro
+  tamaños.
+- **Medidas verificadas contra el `.fig`.** `compare_image` con umbral 16:
+  `compact` desbloqueado **0.27 %** y sin regiones; `compact` bloqueado 0.75 %
+  (bordes del icono). En labelled, 2.5 % desbloqueado (1.0 no-texto) y 3.0 %
+  bloqueado (0.6 no-texto); icon 3.2 % y 1.9 %, casi todo el aro del padlock.
+  Hover y hover bloqueado quedan en 2.3 % / 2.9 %, de nuevo texto y
+  anti-aliasing. Las cajas, dots y colores caen donde el diseño.
+- **11 stories:** labelled (default y locked), icon (default y locked),
+  compact y compact-small (default y locked), foco, toggle controlado y la
+  galería de los dos inks.
+
+### 6.10 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -807,8 +876,10 @@ cosa**:
    (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1), todo `Palette type`
    (§6.4), `molecules/PaletteTypeButton` (§6.5), `molecules/CopyOption`
    (§6.6), `organisms/PaletteTypeMenu` (§6.7), `organisms/CopyPaletteMenu`
-   (§6.8) y `lib/clipboard`. Siguiente: la barra de cabecera (tabs con roving
-   tabindex, undo/redo, toggles), el `Toast` de página y la molécula de swatch.
+   (§6.8), `molecules/SwatchLock` (§6.9) y `lib/clipboard`. Siguiente: la
+   molécula `Swatch` (columna/fila/strip compacto, con hex y lock), la barra de
+   cabecera (tabs con roving tabindex, undo/redo, toggles) y el `Toast` de
+   página.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas

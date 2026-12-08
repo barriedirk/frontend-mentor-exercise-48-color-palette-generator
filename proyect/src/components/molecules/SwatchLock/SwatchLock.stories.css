@@ -1,0 +1,29 @@
+.swatch-lock-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-150);
+  padding: var(--spacing-200);
+  border-radius: var(--corner-radius-12);
+}
+
+/* The compact lock is the tile, so the story gives it the swatch's box. */
+.swatch-lock-tile {
+  inline-size: 64px;
+  block-size: 56px;
+  border-radius: var(--corner-radius-12);
+}
+
+.swatch-lock-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+}
+
+.swatch-lock-gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-150);
+  padding: var(--spacing-200);
+  border-radius: var(--corner-radius-12);
+}

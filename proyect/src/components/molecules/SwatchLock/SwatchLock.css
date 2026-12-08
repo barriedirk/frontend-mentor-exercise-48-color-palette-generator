@@ -1,0 +1,233 @@
+/**
+ * SwatchLock — the lock on a single colour.
+ *
+ * Figures come from the `Lock` component set in
+ * `figma/color-palette-generator.fig`:
+ *
+ *                  box          padding  gap  dot  icon  radius
+ *   labelled       122 × 40     16       8    —    20    full
+ *   icon            40 × 40      0       0    —    20    full
+ *   compact         fills tile   0       0    32   20    12
+ *   compact-small   fills tile   0       0    20   16    12
+ *
+ * The 2px edge is an inset shadow, not a border: Figma draws the stroke inside
+ * the frame, so a CSS border would eat 2px of the label's width. The shadow
+ * also lets the edge keep its hairline look while the fill changes underneath.
+ *
+ * Ink is per swatch, not per theme. `dark` is the dark ink on a light colour,
+ * `light` the light ink on a dark one; each pair also gives the 15% hover wash.
+ * The word, padlock and outline follow that ink, exactly as the swatch's hex
+ * code does, so the two never disagree about which colour they sit on.
+ *
+ * Hover previews the next state with the other padlock. Both glyphs live in
+ * the DOM and CSS chooses one, which is why the locked and unlocked pictures
+ * cannot get out of step with `aria-pressed`. The preview is limited to fine
+ * pointers: on a touch screen a tap would otherwise leave a locked Lock
+ * showing an open padlock.
+ *
+ * Focus follows the design's ink ring: 2px ink, 3px of the light on-swatch ink
+ * as a separator, 2px ink. A three-band ring needs a pseudo-element; box-shadow
+ * on the button would fight the inset edge. Forced colours get a real outline
+ * instead, because box-shadow focus rings disappear there.
+ */
+@layer components {
+  .swatch-lock {
+    --_ink: var(--color-on-swatch-dark);
+    --_inverse: var(--color-on-swatch-light);
+    --_hover: var(--color-on-swatch-dark-hover);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-100);
+    min-block-size: 40px;
+    padding-inline: var(--spacing-200);
+    border: 0;
+    border-radius: var(--corner-radius-full);
+    background-color: transparent;
+    color: var(--_ink);
+    font-family: var(--type-family-sans);
+    font-size: var(--text-body-lg);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-body-lg);
+    white-space: nowrap;
+    user-select: none;
+
+    /* Figma's 2px inside stroke, without giving up its 90px content width. */
+    box-shadow: inset 0 0 0 2px var(--_ink);
+
+    transition:
+      background-color var(--motion-base) var(--motion-standard),
+      box-shadow var(--motion-base) var(--motion-standard),
+      color var(--motion-base) var(--motion-standard);
+  }
+
+  .swatch-lock[data-ink="light"] {
+    --_ink: var(--color-on-swatch-light);
+    --_inverse: var(--color-on-swatch-dark);
+    --_hover: var(--color-on-swatch-light-hover);
+  }
+
+  .swatch-lock svg {
+    flex: none;
+  }
+
+  /* ── Sizes ───────────────────────────────────────────────────────── */
+  /* 122 is the design's labelled width: enough for "Locked" without the
+     control growing when it is toggled, and the 2px stroke stays inside. */
+  .swatch-lock[data-size="labelled"] {
+    min-inline-size: 122px;
+  }
+
+  .swatch-lock[data-size="icon"] {
+    inline-size: 40px;
+    min-inline-size: 40px;
+    padding-inline: 0;
+  }
+
+  /* The compact sizes are the whole swatch tile: the preview strips use the
+     lock itself as the tile's hit area. They fill whatever the swatch gives
+     them, which is 64 × 56 on a phone and only 29.4 tall on a landscape row. */
+  .swatch-lock[data-size="compact"],
+  .swatch-lock[data-size="compact-small"] {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    padding: 0;
+    border-radius: var(--corner-radius-12);
+
+    /* No resting edge: the tile's own border is the edge. */
+    box-shadow: none;
+  }
+
+  .swatch-lock__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--corner-radius-full);
+    transition:
+      background-color var(--motion-base) var(--motion-standard),
+      color var(--motion-base) var(--motion-standard);
+  }
+
+  .swatch-lock[data-size="compact-small"] .swatch-lock__dot {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  /* ── Locked ──────────────────────────────────────────────────────── */
+  /* The fill takes the ink and the content takes the other ink, so a locked
+     swatch reads as the inverse of its resting state on any colour. On the
+     compact sizes only the dot fills, so the colour still shows around it. */
+  .swatch-lock[data-size="labelled"][data-locked],
+  .swatch-lock[data-size="icon"][data-locked] {
+    background-color: var(--_ink);
+    color: var(--_inverse);
+  }
+
+  .swatch-lock[data-size="compact"][data-locked] .swatch-lock__dot,
+  .swatch-lock[data-size="compact-small"][data-locked] .swatch-lock__dot {
+    background-color: var(--_ink);
+    color: var(--_inverse);
+  }
+
+  /* ── Padlocks ────────────────────────────────────────────────────── */
+  /* At rest: open when unlocked, closed when locked. The other glyph is the
+     mouse-hover preview, so it starts hidden. */
+  .swatch-lock__icon--closed {
+    display: none;
+  }
+
+  .swatch-lock[data-locked] .swatch-lock__icon--open {
+    display: none;
+  }
+
+  .swatch-lock[data-locked] .swatch-lock__icon--closed {
+    display: block;
+  }
+
+  /* ── Hover ───────────────────────────────────────────────────────── */
+  @media (hover: hover) and (pointer: fine) {
+    .swatch-lock:not([data-locked]):hover {
+      background-color: var(--_hover);
+    }
+
+    /* Pointer over an unlocked Lock: close the padlock, previewing the press.
+       A locked one opens it instead and keeps its fill. */
+    .swatch-lock:hover .swatch-lock__icon--open {
+      display: none;
+    }
+
+    .swatch-lock:hover .swatch-lock__icon--closed {
+      display: block;
+    }
+
+    .swatch-lock[data-locked]:hover .swatch-lock__icon--open {
+      display: block;
+    }
+
+    .swatch-lock[data-locked]:hover .swatch-lock__icon--closed {
+      display: none;
+    }
+  }
+
+  /* ── Focus ───────────────────────────────────────────────────────── */
+  /* Replace the base 2px violet ring with the design's ink ring. The pseudo
+     sits 7px outside the button and paints the bands inward from its edge:
+     2px ink, 3px separator, 2px ink. */
+  .swatch-lock:focus-visible {
+    outline: none;
+    /* The ink ring replaces the resting edge rather than doubling it: the
+       design's focus frame has no 2px stroke of its own. */
+    box-shadow: none;
+  }
+
+  .swatch-lock::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 2px var(--color-on-swatch-dark),
+      inset 0 0 0 5px var(--color-on-swatch-light),
+      inset 0 0 0 7px var(--color-on-swatch-dark);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The ring's radius grows with its 7px outset; a pill's 9999px clamps by
+     itself, but a 12px tile corner would otherwise stay too tight. */
+  .swatch-lock[data-size="compact"]::after,
+  .swatch-lock[data-size="compact-small"]::after {
+    border-radius: calc(var(--corner-radius-12) + 7px);
+  }
+
+  .swatch-lock:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* ── Forced colours ──────────────────────────────────────────────── */
+  /* Box-shadow is ignored here, so the resting edge and the focus ring need
+     real outlines; the pseudo ring would only add noise. */
+  @media (forced-colors: active) {
+    /* The pill and circle live directly on a colour, so they need a drawn
+       edge. Compact sizes already sit inside the swatch's border. */
+    .swatch-lock[data-size="labelled"],
+    .swatch-lock[data-size="icon"] {
+      outline: 2px solid ButtonText;
+      outline-offset: -2px;
+    }
+
+    .swatch-lock::after {
+      display: none;
+    }
+
+    .swatch-lock:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}
