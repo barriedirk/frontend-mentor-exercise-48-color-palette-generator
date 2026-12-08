@@ -91,6 +91,26 @@ export const Tablet = meta.story({
   render: () => <ControlsDemo layout="cell" />,
 });
 
+/** The phone menu stacks the same five radios as 61px rows. */
+export const Rows = meta.story({
+  render: () => (
+    <div className="palette-type-rows">
+      <PaletteTypePicker
+        modes={PALETTE_MODES}
+        value={GENERATED}
+        layout="row"
+        onChange={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("radio")).toHaveLength(5);
+    await expect(
+      canvas.getByRole("radio", { name: "Analogous" }),
+    ).toBeChecked();
+  },
+});
+
 /**
  * Hovering a mode previews it without selecting it: the caption leads with the
  * hovered mode's name, and leaving brings back the selected mode's line.

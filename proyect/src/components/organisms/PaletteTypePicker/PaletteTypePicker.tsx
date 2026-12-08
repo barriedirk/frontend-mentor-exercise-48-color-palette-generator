@@ -6,17 +6,17 @@ import {
 } from "../../molecules/PaletteTypeOption/PaletteTypeOption";
 import "./PaletteTypePicker.css";
 
-/** The two sizes with room for all five modes side by side. */
+/** The inline group sizes and the two stacked rows of the phone menu. */
 export type PaletteTypePickerLayout = Extract<
   PaletteTypeLayout,
-  "label" | "cell"
+  "label" | "cell" | "row" | "row-compact"
 >;
 
 export interface PaletteTypePickerProps {
   modes: readonly PaletteMode[];
   value: PaletteModeId;
   onChange: (id: PaletteModeId) => void;
-  /** `label` on desktop, `cell` on tablet; the template picks. */
+  /** `label` on desktop, `cell` on tablet, rows inside the phone menu. */
   layout?: PaletteTypePickerLayout;
   /**
    * Pointer entered or left a mode, or focus moved (`mode.id`, then `null`).

@@ -27,6 +27,7 @@ tenga que releer el diseño.
 | `PaletteType`: moléculas `PaletteTypeOption` / `PaletteTypeCaption` + organismo `PaletteTypePicker` + stories | ✅ |
 | Molécula `PaletteTypeButton` (2 anchos, open/pending) + stories | ✅ |
 | Molécula `CopyOption` (fila del menú de copiar, estado copied) + stories | ✅ |
+| Organismo `PaletteTypeMenu` (popover column/landscape) + stories | ✅ |
 | Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts` hecho) |
 | Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
@@ -76,6 +77,7 @@ proyect/
 │   │   ├── molecules/PaletteTypeButton/             # trigger del menú (2 anchos + pending)
 │   │   ├── molecules/CopyOption/                    # fila del menú de copiar (formato + preview)
 │   │   ├── organisms/PaletteTypePicker/             # fieldset de los 5 modos
+│   │   ├── organisms/PaletteTypeMenu/               # trigger + popover (column / landscape)
 │   │   ├── templates/ pages/                        # vacías, por ahora
 │   ├── dev/                 # TokensPreview + su story: smoke test del token layer
 │   ├── lib/                 # lógica pura (pendiente)
@@ -527,9 +529,9 @@ Decisiones:
   píxeles distintos (un borde de glifo de "Analogous") en Default, Rail,
   Pending y Open, y 0.15 % en Hover y Hover+Waiting (con puntero real); diagrama,
   texto y chevron caen donde el diseño (≤ 0.2 px).
-- **El menú no vive aquí.** Esta molécula es solo el trigger. El popover que
-  combina `PaletteTypeButton` + `PaletteTypePicker` (`row-compact`) será el
-  organismo siguiente; por eso el botón no importa el picker.
+- **El menú ya existe, en otra capa.** Esta molécula es solo el trigger; el
+  popover que combina `PaletteTypeButton` + `PaletteTypePicker` es
+  `organisms/PaletteTypeMenu` (§6.7). Por eso el botón no importa el picker.
 
 ### 6.6 `Copy option` — molecule ✅
 
@@ -580,7 +582,87 @@ Decisiones:
   `CopyOption`, cabecera y toast) es el siguiente paso; esta molécula no lo
   importa.
 
-### 6.7 Stories
+### 6.7 `Palette type menu` — organism ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `organisms/PaletteTypeMenu` | Trigger + panel: `PaletteTypeButton` + `PaletteTypePicker`, con el popover, el foco y el cierre |
+
+Combina `PaletteTypeButton` y `PaletteTypePicker` en un solo organismo que
+posee el estado abierto/cerrado. El set `Palette type menu` (`228:3900`) tiene
+dos variantes:
+
+| Layout | ancho | alto | filas | trigger |
+|---|---|---|---|---|
+| `column` | `min(459, 100vw - 16)` | 494.4 | `row` a 92 | 236 (`default`) |
+| `landscape` | 459 | 295 | `row-compact` a 52.2 | 176 (`rail`) |
+
+Padding 8, gap 4, radio 16, borde 1px `divider` y `shadow-lg`; el panel es
+`surface`. En retrato se abre **encima** del trigger, centrado con 8px a los
+lados; en apaisado va abajo a la izquierda, también a 8px del borde, y el
+trigger queda arriba a la derecha sin que el panel lo tape.
+
+Decisiones:
+
+- **`popover="auto"` nativo, no un `<div>` con `position: absolute`.** El top
+  layer, el light dismiss, Escape, la devolución de foco y que el toque de
+  fuera llegue igualmente a su destino (Generate) son del navegador. Un menú
+  propio tendría que reimplementar los cuatro y siempre olvida uno. El trigger
+  usa `popovertarget`; `commandfor` aún no está en los tipos de React 19.3
+  pero `popovertarget` sí, y aquí no hay `command` que dar.
+- **Dentro hay un radio group real.** `PaletteTypePicker` ya lo era: un solo
+  tab stop, flechas, wrap y "checked" vienen del navegador. El menú no añade un
+  segundo sistema de teclado; solo escucha dónde acaba el foco.
+- **Al abrir, el foco va a la fila elegida.** Lo pide la especificación de
+  interacción. Se hace en `toggle`, cuando el panel ya es visible; el foco es
+  programático y `:focus-visible` decide si dibuja el anillo, así que con ratón
+  o dedo no aparece y con teclado sí (comprobado con un click real y con
+  Enter: `false` / `true`).
+- **Las flechas no cierran; elegir sí.** Flechas, Home y End mueven el radio y
+  disparan un `click` con `detail: 0`, indistinguible de elegir con teclado si
+  solo se mira el click. El organismo marca el `keydown` de navegación y se
+  salta ese click: el usuario puede recorrer las cinco descripciones y decidir
+  después. Un click de puntero, Enter, Espacio o una activación de lector de
+  pantalla eligen y cierran. El `pointerdown` limpia la marca para que una
+  flecha sin click no se coma el siguiente toque.
+- **El foco vuelve al trigger antes de ocultar.** Se enfoca el botón y luego
+  `hidePopover()`; el navegador ya lo haría, pero hacerlo explícito deja el
+  mismo orden con el fallback y con cualquier cierre que no venga del popover.
+- **Colocación: CSS anchor positioning, con respaldo medido.** En retrato el
+  panel se ancla al trigger con `anchor(top) + 8px` bajo `@supports`; si el
+  navegador no tiene anchor positioning, un handler de `beforetoggle` mide la
+  distancia del trigger al viewport y la escribe en una custom property. Sin
+  eso, el navegador centraría el popover en la pantalla y el menú quedaría
+  flotando lejos del control. En apaisado no hace falta: su sitio es fijo
+  (abajo a la izquierda) y no depende del trigger.
+- **`display: contents` en el wrapper.** El trigger sigue siendo hijo directo de
+  la fila de controles de la plantilla (que puede ser flex o grid) sin un `div`
+  intermedio que rompa el layout; el panel vive en el top layer y no cuenta.
+- **`useId` se sanea antes de usarlo como `anchor-name`.** Los ids que genera
+  React son válidos como `id` pero no siempre como ident CSS; el organismo se
+  queda con las letras, dígitos, `_` y `-` antes de construir el `anchor-name`.
+- **Filas de 92 en retrato y 52.2 en apaisado.** La fila suelta mide 61
+  (`row`) y 53 (`row-compact`). El menú de una columna las estira a 92 para que
+  la descripción de dos líneas quepa y las cinco filas pesen lo mismo; el
+  apaisado las fija en 52.2, que es lo que mide el frame: 0.8px por fila
+  invisible, pero sin ese ajuste el panel salía 4px más alto que los 295 del
+  diseño. El texto sobresale 0.4px por arriba y por abajo y no se recorta.
+- **El panel no se sale de la pantalla.** `max-block-size` y `overflow-y: auto`
+  cubren un móvil corto o el teclado abierto; los 494 de retrato no caben en
+  todos los viewports.
+- **Medidas verificadas contra el `.fig`:** 359×494 en retrato y 459×295 en
+  apaisado, con el trigger a 8px. `compare_image` da **2.8 %** de píxeles
+  distintos en `column` (2.6 puntos son texto: bordes de glifo) y **3.9 %** en
+  `landscape` (2.5 texto); el resto es el aro de 2px de la fila elegida, que cae
+  sobre coordenadas fraccionarias. Iconos, ticks y rellenos caen a ≤ 0.2px.
+- **Escape y light dismiss no se pueden probar con eventos sintéticos.**
+  `userEvent` despacha eventos no confiables, y el navegador solo cierra el
+  popover con entrada real; por eso `OutsideClick` demuestra que el click llega
+  al fondo y `PlatformClose` llama a `hidePopover()` (el mismo camino que usan
+  Escape y el toque fuera) y comprueba que `aria-expanded` y el foco siguen.
+  El comportamiento nativo se comprobó con Playwright y puntero real.
+
+### 6.8 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -638,11 +720,10 @@ cosa**:
    contenedor de la paleta según cambie el estado.
 7. Átomos → moléculas → organismos → `PalettePage`. Hechos: `atoms/Icon`
    (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1), todo `Palette type`
-   (§6.4), `molecules/PaletteTypeButton` (§6.5) y `molecules/CopyOption`
-   (§6.6). Siguiente: los dos menús popover —`Palette type` con
-   `PaletteTypePicker` (`row-compact`) y `Copy palette menu` con las tres
-   `CopyOption` y su toast—, la barra de cabecera (tabs con roving tabindex,
-   undo/redo, toggles) y la molécula de swatch.
+   (§6.4), `molecules/PaletteTypeButton` (§6.5), `molecules/CopyOption`
+   (§6.6) y `organisms/PaletteTypeMenu` (§6.7). Siguiente: `Copy palette menu`
+   (tres `CopyOption`, cabecera y toast), la barra de cabecera (tabs con roving
+   tabindex, undo/redo, toggles) y la molécula de swatch.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas

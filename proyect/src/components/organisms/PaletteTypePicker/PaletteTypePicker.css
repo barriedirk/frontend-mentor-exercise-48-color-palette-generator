@@ -19,4 +19,10 @@
   .palette-type-picker[data-layout="cell"] .palette-type-option {
     flex: 1 1 0;
   }
+
+  /* The phone menu stacks the rows; the 4px gap is the menu's gap too. */
+  .palette-type-picker[data-layout="row"],
+  .palette-type-picker[data-layout="row-compact"] {
+    flex-direction: column;
+  }
 }

@@ -1,0 +1,91 @@
+/**
+ * PaletteTypeMenu — the phone sheet that holds the five palette types.
+ *
+ * The panel is the `Palette type menu` component set (228:3900):
+ *
+ *   layout      width                 row height  panel height
+ *   column      min(459, 100vw - 16)  92          hug (~494 at 375)
+ *   landscape   459                   53          hug (~299)
+ *
+ * Padding 8, gap 4, radius 16, a 1px divider border and `shadow-lg` all come
+ * from the same node. The one-column menu stretches the 61px row to 92 so the
+ * five rows line up and a two-line description still fits; the landscape menu
+ * keeps the 53 compact row.
+ *
+ * The panel is a native `popover`, so the browser owns the top layer, light
+ * dismiss, Escape and focus return. CSS anchor positioning pins the sheet 8px
+ * above the trigger; browsers without it get a measured bottom from the
+ * component (see the `@supports not` branch).
+ */
+@layer components {
+  /* The organism adds no layout box: the trigger stays a direct child of the
+     page's controls row, and the panel lives in the top layer. */
+  .palette-type-menu {
+    display: contents;
+  }
+
+  .palette-type-menu__trigger {
+    anchor-name: var(--palette-type-menu-anchor);
+  }
+
+  .palette-type-menu__panel {
+    position: fixed;
+    position-anchor: var(--palette-type-menu-anchor);
+    margin: 0;
+    max-block-size: calc(100dvh - var(--spacing-200));
+    padding: var(--spacing-100);
+    overflow-y: auto;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--corner-radius-16);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-text);
+    font-family: var(--type-family-sans);
+  }
+
+  /* ── Portrait: a sheet across the phone, above the trigger ────────── */
+  .palette-type-menu[data-layout="column"] .palette-type-menu__panel {
+    /* Both insets plus `auto` width stretch the sheet to the viewport minus
+       the 8px margins; the cap centres it on a tablet-wide window. */
+    inset-inline: var(--spacing-100);
+    inline-size: auto;
+    max-inline-size: 459px;
+    margin-inline: auto;
+  }
+
+  /* The design's menu row is taller than the standalone row: five equal rows
+     with room for a description that wraps to two lines. */
+  .palette-type-menu[data-layout="column"] .palette-type-option {
+    min-block-size: 92px;
+  }
+
+  @supports (inset-block-end: anchor(top)) {
+    .palette-type-menu[data-layout="column"] .palette-type-menu__panel {
+      inset-block-start: auto;
+      inset-block-end: calc(anchor(top) + var(--spacing-100));
+    }
+  }
+
+  @supports not (inset-block-end: anchor(top)) {
+    /* `--palette-type-menu-bottom` is measured on open; the 8px fallback
+       keeps the panel out of the controls until that happens. */
+    .palette-type-menu[data-layout="column"] .palette-type-menu__panel {
+      inset-block-start: auto;
+      inset-block-end: var(--palette-type-menu-bottom, var(--spacing-100));
+    }
+  }
+
+  /* ── Landscape: bottom-left, clear of the controls column ─────────── */
+  .palette-type-menu[data-layout="landscape"] .palette-type-menu__panel {
+    inset-block: auto var(--spacing-100);
+    inset-inline: var(--spacing-100) auto;
+    inline-size: min(459px, calc(100% - var(--spacing-200)));
+  }
+
+  /* Figma fixes these rows at 52.2 while the standalone row hugs at 53: the
+     0.8 is invisible per row but would push the sheet 4px past its 295. */
+  .palette-type-menu[data-layout="landscape"] .palette-type-option {
+    block-size: 52.2px;
+    min-block-size: 0;
+  }
+}

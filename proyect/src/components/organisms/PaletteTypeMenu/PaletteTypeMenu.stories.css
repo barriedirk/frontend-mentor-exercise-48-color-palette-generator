@@ -1,0 +1,31 @@
+/*
+ * Story-only phone frame: the trigger sits where the controls row puts it, so
+ * the sheet opens over the page above it. The landscape frame keeps the
+ * trigger top-right, clear of the bottom-left panel.
+ */
+.palette-type-menu-demo {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--spacing-150);
+  min-block-size: 100dvh;
+  padding: var(--spacing-150);
+  background-color: var(--color-background);
+  font-family: var(--type-family-sans);
+}
+
+.palette-type-menu-demo[data-layout="landscape"] {
+  justify-content: flex-start;
+  align-items: flex-end;
+  padding-block-start: var(--spacing-250);
+}
+
+/* The outside-click story has a target at the top of the page. */
+.palette-type-menu-demo[data-outside] {
+  justify-content: space-between;
+}
+
+.palette-type-menu-demo__top,
+.palette-type-menu-demo__controls {
+  display: flex;
+}
