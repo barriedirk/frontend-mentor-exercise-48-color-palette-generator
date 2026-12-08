@@ -1,0 +1,27 @@
+/*
+ * Story-only stand-in for the Palette controls row: the design gives the types
+ * and the caption equal halves of the space left by Generate. Tablet stacks the
+ * group over the caption and Generate.
+ */
+.palette-type-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-150);
+  max-inline-size: 1344px;
+}
+
+.palette-type-demo .palette-type-picker,
+.palette-type-demo .palette-type-caption {
+  flex: 1 1 0;
+}
+
+.palette-type-demo[data-layout="cell"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--spacing-100);
+}
+
+.palette-type-demo[data-layout="cell"] .palette-type-picker {
+  grid-column: 1 / -1;
+}

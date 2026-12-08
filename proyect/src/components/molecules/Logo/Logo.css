@@ -1,0 +1,75 @@
+/**
+ * Logo geometry comes from the three Figma components:
+ *   logo         28px wordmark (34 high), 13.333px dots, 12px gap
+ *   logo-tablet  26px wordmark (31 high), 13.333px dots
+ *   logo-mobile  24px wordmark (29 high), 10px dots, 3px gap
+ *
+ * Sizes are local custom properties instead of a rule per variant, so the
+ * component reads as one lockup that changes scale.
+ */
+@layer components {
+  .logo {
+    --logo-wordmark-height: 34px;
+    --logo-dot-size: 13.3333px;
+    --logo-dot-gap: 4px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-150);
+    color: var(--color-text);
+  }
+
+  .logo[data-size="md"] {
+    --logo-wordmark-height: 31px;
+  }
+
+  .logo[data-size="sm"] {
+    --logo-wordmark-height: 29px;
+    --logo-dot-size: 10px;
+    --logo-dot-gap: 3px;
+  }
+
+  .logo__wordmark {
+    block-size: var(--logo-wordmark-height);
+    inline-size: auto;
+    flex: none;
+  }
+
+  .logo__dots {
+    display: inline-flex;
+    gap: var(--logo-dot-gap);
+  }
+
+  .logo__dot {
+    inline-size: var(--logo-dot-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+
+    /* The design centres a 1.333px stroke on the edge: 0.667 outside, 0.667
+       inside. Two shadows reproduce it without stealing space from the fill,
+       and they follow --color-swatch-edge into the dark theme. */
+    box-shadow:
+      0 0 0 0.667px var(--color-swatch-edge),
+      inset 0 0 0 0.667px var(--color-swatch-edge);
+  }
+
+  .logo__dot[data-swatch="1"] {
+    background-color: var(--swatch-1, #eee8df);
+  }
+
+  .logo__dot[data-swatch="2"] {
+    background-color: var(--swatch-2, #d8a38c);
+  }
+
+  .logo__dot[data-swatch="3"] {
+    background-color: var(--swatch-3, #b6363f);
+  }
+
+  .logo__dot[data-swatch="4"] {
+    background-color: var(--swatch-4, #87294d);
+  }
+
+  .logo__dot[data-swatch="5"] {
+    background-color: var(--swatch-5, #551b45);
+  }
+}

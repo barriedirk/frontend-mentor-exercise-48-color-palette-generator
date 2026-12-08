@@ -1,0 +1,29 @@
+.icon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--spacing-300);
+  inline-size: min(56rem, 90vw);
+  margin: 0;
+  padding: var(--spacing-300);
+  list-style: none;
+  color: var(--color-text);
+}
+
+.icon-gallery--row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-400);
+}
+
+.icon-gallery__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-100);
+}
+
+.icon-gallery__label {
+  font-family: ui-monospace, "SFMono-Regular", monospace;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}

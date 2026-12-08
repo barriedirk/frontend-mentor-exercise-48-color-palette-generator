@@ -1,0 +1,36 @@
+/**
+ * PaletteTypeCaption — the description under or beside the modes.
+ *
+ * 16/24.8 on desktop, 14/20.3 on tablet. The optional name is 700 weight so a
+ * previewed mode reads as a heading over its description; the optional hint is
+ * the design's green "Press Generate to use it", always 14/700.
+ */
+@layer components {
+  .palette-type-caption {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    color: var(--color-text-muted);
+    font-family: var(--type-family-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .palette-type-caption[data-size="sm"] {
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+
+  .palette-type-caption__name {
+    font-weight: var(--type-weight-bold);
+  }
+
+  /* Green because it is a nudge, not an error: the design uses the same
+     "pending" colour as a successful copy. */
+  .palette-type-caption__pending {
+    color: var(--color-pending);
+    font-size: var(--text-body-sm);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-body-sm);
+  }
+}

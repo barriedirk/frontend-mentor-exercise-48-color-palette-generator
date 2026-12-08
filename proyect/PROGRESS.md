@@ -20,8 +20,13 @@ tenga que releer el diseño.
 | Fuentes self-hosted | ✅ |
 | Iconos e ilustraciones copiados a `src/assets/images` | ✅ |
 | Página de humo del token layer (`src/dev`) | ✅ |
-| Lógica de dominio (`src/lib`) | ⏳ |
-| Átomos / moléculas / organismos | ⏳ |
+| Storybook 11 + story de tokens + tests | ✅ |
+| Molécula `Logo` + stories | ✅ |
+| Átomo `Icon` (18 glifos, 2 tamaños) + stories | ✅ |
+| Átomo `Button` (3 pieles, cubre Tab / Header / Generate) + stories | ✅ |
+| `PaletteType`: moléculas `PaletteTypeOption` / `PaletteTypeCaption` + organismo `PaletteTypePicker` + stories | ✅ |
+| Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts` hecho) |
+| Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
 | Pantalla `Preview` / Sample page | ⏳ |
 | Variantes tablet / mobile | ⏳ |
@@ -33,29 +38,42 @@ tenga que releer el diseño.
 - **Sin framework de CSS ni librería de componentes.** El diseño ya trae su propio sistema de tokens; una capa de utilidades encima solo añadiría una segunda fuente de verdad.
 - `strict` + `noUncheckedIndexedAccess` activados en `tsconfig.app.json`.
 - Linter: `oxlint` (el que trae la plantilla de Vite 8).
+- **Storybook 11** con `@storybook/react-vite`, addons de `docs`, `a11y`, `themes` y `vitest`; las stories se ejecutan como tests de navegador con Vitest 5 + Playwright. Ver §5.
 
 ### Comandos
 
 ```bash
 cd proyect
-npm run dev        # http://localhost:5173
-npm run build      # tsc -b + vite build
-npm run typecheck  # solo tipos
+npm run dev             # http://localhost:5173
+npm run build           # tsc -b + vite build
+npm run typecheck       # solo tipos
 npm run lint
+npm run storybook       # http://localhost:6006
+npm run build-storybook # estático en storybook-static/
+npx vitest --project storybook run   # stories como tests + axe
 ```
 
 ## 3. Estructura
 
 ```
 proyect/
+├── .storybook/
+│   ├── main.ts              # addons + glob de stories
+│   └── preview.tsx          # tokens reales, tema y backgrounds
 ├── public/favicon-32x32.png
 ├── src/
 │   ├── assets/
 │   │   ├── fonts/{funnel-sans,funnel-display}/   # estáticas 400/700 y 600/700
 │   │   └── images/                               # 18 iconos + logo + 4 ilustraciones
 │   ├── components/
-│   │   ├── atoms/ molecules/ organisms/ templates/ pages/   # vacías, por ahora
-│   ├── dev/                 # TokensPreview: smoke test del token layer
+│   │   ├── atoms/Icon/                              # registry + lo que el diseñador dibujó
+│   │   ├── atoms/Button/                            # 3 pieles del diseño
+│   │   ├── molecules/Logo/                          # wordmark + dots + stories
+│   │   ├── molecules/PaletteTypeOption/             # un radio, 4 tamaños
+│   │   ├── molecules/PaletteTypeCaption/            # nombre + descripción + hint
+│   │   ├── organisms/PaletteTypePicker/             # fieldset de los 5 modos
+│   │   ├── templates/ pages/                        # vacías, por ahora
+│   ├── dev/                 # TokensPreview + su story: smoke test del token layer
 │   ├── lib/                 # lógica pura (pendiente)
 │   ├── state/               # store (pendiente)
 │   ├── styles/
@@ -70,7 +88,9 @@ proyect/
 │   ├── App.tsx              # por ahora renderiza TokensPreview
 │   ├── main.tsx
 │   └── data.json
-└── index.html
+├── index.html
+├── vitest.config.ts         # proyecto "storybook"
+└── PROGRESS.md
 ```
 
 `starter-code/` se deja intacto como referencia. Los assets se **copiaron**, no se
@@ -170,7 +190,302 @@ reproducen exactamente esos tres puntos y el máximo que declara el preset.
 variables, porque el diseño no usa pesos intermedios. Los TTF variables siguen
 en `assets/fonts/` por si más adelante hacen falta.
 
-## 5. Nombres reservados
+## 5. Storybook
+
+Instalado con `npx storybook@latest init` (Storybook **11.0.3**), que ya soporta
+Vite 8 y React 19. Las stories se ejecutan como tests de navegador con
+**Vitest 5 + Playwright (chromium)**.
+
+### Por qué así
+
+- **`preview.tsx` importa el CSS real** (`../src/styles/index.css`), no una copia.
+  Si un token se rompe, se ve roto en la story y en la app. Esto incluye
+  `@font-face` y el orden de `@layer`.
+- **El toolbar de tema usa `data-theme`**, que es exactamente el selector de
+  `semantic.css`. No hay un segundo mecanismo de temas solo para Storybook.
+- **Los backgrounds son variables**, no hex: `bg-page` → `var(--color-background)`,
+  `bg-surface`, `bg-surface-alt`. Cambian con el tema porque se resuelven en
+  tiempo de pintado.
+- **`a11y.test: "error"`**: una violación de axe falla el test. En un sistema de
+  diseño, el addon solo sirve si rompe el build en vez de dar consejos.
+- **El addon `vitest` está activo**, así que las stories son la suite de tests
+  mientras `src/lib` no tenga tests unitarios propios.
+
+### Archivos
+
+| Archivo | Rol |
+|---|---|
+| `.storybook/main.ts` | glob `src/**/*.stories.@(ts|tsx)` + addons |
+| `.storybook/preview.tsx` | CSS real, tema por `data-theme`, backgrounds, a11y |
+| `vitest.config.ts` | proyecto `storybook` (provider Playwright, chromium) |
+| `src/dev/TokensPreview.stories.tsx` | `Default`, `Dark`, `CssCheck` |
+
+`CssCheck` es la story que demuestra que el CSS compartido cargó de verdad:
+afirma `getComputedStyle(h1).color === "rgb(27, 31, 36)"` (o sea,
+`--color-text`), no solo que el heading exista. Una story sin estilos pasa
+`toBeVisible`, así que ese chequeo es el único honesto.
+
+### Convención para las stories que vengan
+
+- Van **al lado del componente**: `src/components/atoms/Button/Button.stories.tsx`
+  (o `Button.stories.tsx` junto a `Button.tsx`, según acabe siendo la carpeta).
+- Un archivo por componente. Las variantes visuales son `args`; los `play` solo
+  cuando prueban algo que el render no prueba (estado ARIA, una interacción, CSS
+  resuelto).
+- Los componentes con lógica de estado reciben el estado por props; el store
+  global se decora una vez en `preview.tsx` cuando exista, no story por story.
+
+### Aviso de TypeScript 7
+
+Storybook avisa de que TS 7 no expone la compiler API que usa para leer los
+tipos de las props, y cae a `react-docgen` (deprecado, se elimina en SB12).
+Las stories funcionan; lo que se pierde es la tabla de props generada desde los
+tipos. La solución que propone Storybook es instalar TS 6 en paralelo con alias
+(`"typescript": "npm:@typescript/typescript6@^6"` + `"@typescript/native"`),
+pero eso toca cómo resuelve `npm run build` y no lo he hecho sin confirmarlo.
+
+## 6. Componentes
+
+Un directorio por componente, con el CSS y las stories al lado:
+
+```
+src/components/<capa>/<Componente>/
+├── <Componente>.tsx
+├── <Componente>.css        # siempre dentro de @layer components
+├── <Componente>.stories.tsx
+└── <extra>.ts              # constantes grandes, si hacen falta
+```
+
+Sin barrels (`index.ts`) por ahora: los imports directos evitan ciclos cuando una
+molécula empieza a importar átomos.
+
+### 6.1 `Logo` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `Logo.tsx` | wordmark SVG + 5 dots, `size: "lg" \| "md" \| "sm"` |
+| `Logo.css` | geometría de los tres componentes de Figma |
+| `wordmark.ts` | el path del wordmark, extraído de `logo.svg` |
+| `Logo.stories.tsx` | Desktop, Tablet, Mobile, Dark, AlternativePalette |
+
+Decisiones:
+
+- **El wordmark es un path, no texto.** En Figma es texto (Funnel Display 28/600),
+  pero como SVG se renderiza idéntico en las stories y en la app sin depender de
+  que la fuente haya cargado, y no parte en dos líneas nunca. El path sale del
+  `logo.svg` del starter, que es el mismo vector del `.fig`.
+- **Los dots son elementos HTML con `box-shadow`, no círculos SVG.** Así el
+  relleno es `var(--swatch-N)` y el borde `var(--color-swatch-edge)`, que en
+  oscuro cambia solo. El trazo del diseño (1.333px centrado en el borde) se
+  reproduce con dos sombras de 0.667px, una fuera y otra dentro: el dot no
+  pierde diámetro de relleno como pasaría con `border`.
+- **Los colores no son props.** El componente lee `--swatch-1…5`; el dueño de la
+  paleta las escribe una vez en un contenedor. Los fallbacks son la primera
+  paleta del diseño, para que el logo se vea bien aislado (docs, stories) y antes
+  de que exista el store.
+- **`size` en vez de media queries propias.** Desktop 34px de wordmark y dots de
+  13.333; tablet 31px; móvil 29px con dots de 10 y gap 3. El organismo que lo
+  coloque decide el tamaño; el logo no adivina el breakpoint.
+- **Un solo nombre accesible**: el wrapper es `role="img"` con
+  `aria-label="paintbox"` y el SVG y los dots van `aria-hidden`, así el lector
+  no anuncia cinco elementos decorativos.
+
+### 6.2 `Icon` — atom ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `Icon.tsx` | el componente; props `name`, `size`, `label` + todo `SVGProps` |
+| `icons.ts` | imports `?react`, registry nombre → glifo + tamaño natural |
+| `Icon.stories.tsx` | Default, Labelled, Sizes, AllIcons, Dark |
+| `Icon.stories.css` | galería, solo para las stories |
+
+18 nombres: los 13 de UI (20×20) y los 5 diagramas de modo (32×32). El tamaño
+natural sale del SVG, así que `<Icon name="mode-random" />` mide lo que dibujó
+el diseñador y `size` solo se usa cuando el layout manda otra cosa.
+
+Decisiones:
+
+- **`vite-plugin-svgr`, no sprite con `<use>`.** Un sprite implica un `<symbol>`
+  por icono, ids globales y un registro paralelo; además, un `<use>` externo no
+  hereda bien `currentColor` en todos los motores. Con SVGR cada icono es un
+  componente: tipado, tree-shakeable (solo se bundlea lo importado) y el stroke
+  es `currentColor` de verdad. El coste es que cada icono es un componente más
+  en el árbol de React; a esta escala es irrelevante.
+- **Los SVG del starter se normalizaron, no se re-dibujaron.** `stroke="#1b1f24"`
+  pasó a `currentColor` en los 18; en los diagramas de modo el aro
+  `#7a828b` pasó a `var(--color-border)` y el trazo de los dots a
+  `var(--color-swatch-edge)`. Los rellenos de los dots se quedan fijos: son la
+  ilustración del modo, no UI del tema.
+- **Decorativo por defecto.** Sin `label` el SVG va `aria-hidden` y sin `role`,
+  que es lo correcto dentro de un botón que ya tiene texto. Con `label` se
+  convierte en `role="img"` con nombre accesible. Es el mismo contrato que el
+  `Logo`: el nombre accesible se declara una vez, en el elemento que lo posee.
+- **El registry vive en `icons.ts`, no en `Icon.tsx`.** Exportar constantes y un
+  componente del mismo archivo rompe Fast Refresh (`only-export-components` de
+  oxlint). El componente quedó con un solo export de valor; `IconName` se
+  re-exporta como tipo, que sí es válido.
+- **Storybook necesita el plugin aparte.** El builder no lee `vite.config.ts`,
+  así que `main.ts` registra `svgr()` en `viteFinal`. Sin eso los imports
+  `?react` llegan como URL de datos y React intenta crear un elemento con ese
+  string (el error es `InvalidCharacterError`). Si algún día se añade otro
+  plugin de Vite que el preview necesite, va en el mismo sitio.
+
+### 6.3 `Button` — atom ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `Button.tsx` | un `<button>` nativo; props `variant`, `size`, `icon`, `shortcut` + todo `ButtonHTMLAttributes` |
+| `Button.css` | las tres pieles: `ghost`, `tab`, `primary` |
+| `Button.stories.tsx` | HeaderButton, HeaderButtonLabelled, Tab, TabSelected, TabCompact, ToggleOn, Generate, GenerateMedium, FocusRing, Disabled, Dark |
+| `Button.stories.css` | fila que alinea los botones, solo para las stories |
+
+Los cuatro controles del diseño son **el mismo átomo** con distinto relleno:
+
+| Diseño | `variant` | `size` | extras |
+|---|---|---|---|
+| `Header button` | `ghost` | `md` | `icon` sin children → 40×40 |
+| `Header button labelled` | `ghost` | `md` | `icon` + children |
+| `Tab` | `tab` | `md` (`sm` en compact) | `role="tab"` + `aria-selected` |
+| `Generate` | `primary` | `lg` (`md` sin atajo) | `shortcut="Space"` |
+
+Medidas del `.fig` (el export de referencia está a 3×, por eso las anchuras
+coinciden al píxel: Tab 105, labelled 133, Generate medium 136, large 230):
+
+| | alto | padding-inline | gap | tipografía | radio |
+|---|---|---|---|---|---|
+| ghost | 40 | 12 | 8 | 14/700 | full |
+| tab | 40 | 16 (compact 12) | 8 | 14/700 | full |
+| primary | 48 | 20 (large 32) | 8 | 16/700 | full |
+
+Estados: ghost hover `surface-alt`; ghost/tab "encendido" `surface-alt` + aro
+interior 2px `text-muted`; tab hover aro interior 2px `divider`; primary hover
+aro exterior 2px `text` a 2px; primary pressed aro interior 4px del color de
+fondo al 25%; focus 3px `focus` a 2px en todas las pieles.
+
+Decisiones:
+
+- **Una variante, no cuatro componentes.** `Header button` y
+  `Header button labelled` solo se diferencian en que uno tiene children; `Tab`
+  es el mismo control con otra piel. Cuatro componentes habrían duplicado las
+  mismas medidas y el mismo foco. El coste: la tabla de props crece un poco; la
+  compensación es que un cambio de altura o de foco se hace una vez.
+- **El estado "encendido" sale de ARIA, no de una prop.** El CSS mira
+  `[data-active]`, y el componente lo deriva de `aria-pressed` o
+  `aria-selected`. Si hubiera una prop `active` aparte, el dibujo y lo que anuncia
+  el lector de pantalla podrían contradecirse, y nada lo detectaría. `isOn` acepta
+  `true` y `"true"` porque los atributos ARIA llegan como string desde HTML.
+- **`icon` es un `ReactNode`, no un `IconName`.** El átomo no importa otro
+  componente (regla de `AGENTS.md`) y así el botón no arrastra el registry de 18
+  iconos. El dueño escribe `<Button icon={<Icon name="undo" />} />`. Con children
+  el botón es texto; sin children se vuelve cuadrado de 40 y exige `aria-label`.
+- **El atajo se anuncia una vez.** El chip `<kbd>` es decorativo
+  (`aria-hidden`); el botón lleva `aria-keyshortcuts="Space"`. Sin eso un lector
+  leería "Generate Space" y además "Space" como contenido del botón.
+- **Los aros no cambian el layout.** El estado interior va con
+  `box-shadow: inset`, que no ocupa caja; los aros exteriores con `outline` +
+  `outline-offset: 2px`, que tampoco. Un `border` habría movido el contenido cada
+  vez que aparece el foco.
+- **El outline arranca transparente, no `none`.** Las transiciones no animan
+  desde `none`, así que el foco aparecía de golpe mientras el fondo sí fundía.
+  Con `2px solid transparent` el aro entra con el resto de la transición; el
+  foco solo cambia color y grosor.
+- **El anillo de pressed es color de fondo al 25%.** En Figma no es un borde
+  claro: es un trazo de 4px del color de página con `opacity: 0.25`. Por eso usa
+  `color-mix` en vez de `--color-background` a plena opacidad, que se veía casi
+  blanco sobre el pill oscuro.
+- **Hover y pressed no tienen story propia.** `:hover` y `:active` son estados
+  del navegador: `userEvent` los dispara con eventos sintéticos y
+  `getComputedStyle` devuelve el estado anterior. Se verificaron con Playwright
+  contra un puntero real y capturas comparadas con los exports del `.fig`; en
+  Storybook se ven pasando el ratón por encima. Las stories que sí existen prueban
+  lo que el render no prueba: nombre accesible, `aria-pressed`/`aria-selected`,
+  `aria-keyshortcuts`, foco y disabled.
+- **El foco del `base.css` ya no pone `border-radius`.** Antes forzaba 8px en
+  `:focus-visible`, lo que habría cuadrado el aro de un botón pill. El outline
+  sigue el radio propio de cada elemento.
+
+### 6.4 `Palette type` — option, caption y picker ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `lib/paletteModes.ts` | `PaletteModeId`, `PaletteMode` y `PALETTE_MODES` (leídos de `data.json`) |
+| `molecules/PaletteTypeOption` | un `<input type="radio">` nativo con 4 tamaños: `label`, `cell`, `row`, `row-compact` |
+| `molecules/PaletteTypeCaption` | descripción del modo mostrado; nombre al previsualizar; hint verde al esperar |
+| `organisms/PaletteTypePicker` | `<fieldset>` + `<legend class="sr-only">` con los cinco radios |
+
+El componente `Palette type` del `.fig` tiene dos ejes: `Size` (4 valores) y
+`State` (Default / Hover / Selected / Focus). El estado **no** es una prop: sale
+del propio radio (`:checked`) y del navegador (`:hover`, `:focus-visible`).
+Medidas verificadas en el navegador contra el `.fig` (coinciden al píxel):
+
+| Tamaño | alto | padding | gap | icono | radio | tipo |
+|---|---|---|---|---|---|---|
+| `label` (desktop) | 69 | 8 / 12 | 4 | 32 | 16 | 13/700, tracking 0.02em |
+| `cell` (tablet) | 61 | 8 / 12 | 4 | 24 | 16 | 13/700 |
+| `row` (menú) | 61 | 8 / 16 | 12 | 24 | 12 | 16/700 + 14/400 |
+| `row-compact` | 53 | 4 / 16 | 12 | 24 | 12 | 16/700 + 14/400 |
+
+Selected: relleno `surface-alt` + aro interior 2px `text-muted`, y el tick como
+segunda señal (no depende solo del color). Hover: aro interior 2px `divider`.
+Focus: 3px `focus` a 2px, igual que `Button`. Las anchuras de los cinco modos
+(75.5 / 105.7 / 89.4 / 123 / 65.5) coinciden con Figma, así que la fuente y el
+tracking están bien.
+
+Decisiones:
+
+- **Un radio nativo, no cinco botones.** El grupo es un solo tab stop, las
+  flechas mueven y seleccionan, y el estado se anuncia como "checked" sin
+  `aria-*` nuestro. Además el navegador ya implementa el wrap del último al
+  primero. La especificación de teclado de `figma/interaction-spec.md` sale
+  gratis.
+- **El input transparente es la caja entera.** Va estirado sobre el `<label>`
+  (`position: absolute; inset: 0`) y hereda el radio del contenedor. Así es a la
+  vez la diana de clic, el foco (`:focus-visible` global) y el control real. No
+  hay un `<span>` decorativo haciendo de radio.
+- **El hint y la descripción no se leen dos veces.** Cada radio lleva su
+  descripción con `aria-describedby`; el caption visible es `aria-hidden` porque
+  es la misma copia. Si el caption fuera live region, cada hover repetiría la
+  frase. El anuncio al elegir ("Complementary picked. Generate to use it.") le
+  toca a la página, no al componente.
+- **El nombre solo aparece al previsualizar otro modo.** En Default el caption
+  muestra solo la descripción (el grupo ya dice cuál está seleccionado); en
+  Hover, el nombre del modo encima, como en el frame `Desktop - Palette - Hover`.
+- **El caption es hermano del picker, no hijo.** El diseño lo coloca al lado del
+  grupo en desktop y junto a Generate en tablet (`Caption and Generate`). Si el
+  picker lo envolviera, en tablet Generate quedaría centrado contra los dos y no
+  alineado con la fila del caption. La página compone los tres y decide el
+  tamaño del caption (`md` / `sm`).
+- **Desktop y tablet cambian dos cosas, no el DOM.** `label` deja las celdas
+  con su ancho natural (grupo de 530 en el diseño); `cell` las reparte a partes
+  iguales (`flex: 1 1 0`, grupo de 704). En el `.fig` los radios del grupo son
+  137.6 cada uno, exactamente `(704 − 16) / 5`.
+- **Hover y Focus no tienen story congelada.** `:hover` es del navegador; el anillo
+  se ve pasando el ratón. El foco sí se prueba en las stories de `Button` con
+  `focus({ focusVisible: true })`; en el picker se ve en la story `ChangeMode`
+  (el clic deja el anillo) y lo cubre el test de teclado.
+- **`row` y `row-compact` se construyen aunque el menú móvil aún no exista.**
+  Son el mismo átomo con otro layout; tenerlos ya evita duplicar el control
+  cuando llegue el popover.
+
+### 6.5 Stories
+
+Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
+`Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
+
+```tsx
+import preview from "../../../../.storybook/preview";
+
+const meta = preview.meta({ component: Logo });
+export const Desktop = meta.story({ args: {} });
+```
+
+- Sin `title`: se deriva del path (`components/molecules/Logo`).
+- `play` solo cuando prueba algo que el render no prueba (un nombre accesible,
+  una interacción, un estilo resuelto). Las variantes visuales no lo llevan.
+- Las stories se marcan `tags: ["ai-generated"]`; si un archivo no pasa los
+  tests, se le deja `needs-work` para que se vea en Storybook.
+
+## 7. Nombres reservados
 
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
 cosa**:
@@ -182,7 +497,7 @@ cosa**:
 - `--color-1 … --color-5` → formato de salida de "copy as CSS variables".
   **No** es un token de diseño; es el contrato del export.
 
-## 6. Inventario del `.fig` (para no repetir la lectura)
+## 8. Inventario del `.fig` (para no repetir la lectura)
 
 - **Sin imágenes bitmap.** Todo es vector + texto → el pipeline de assets es
   solo SVG.
@@ -191,11 +506,14 @@ cosa**:
   `Palette type menu`, `Copy palette menu`, `Copy option`, `Role label`,
   `Toast`, `Sample page`.
 - **23 sueltos**: `Tooltip`, 18 iconos, 3 logos, `cursor-pointer`.
+  `cursor-pointer` (22:725) **no es un componente de la app**: es el gráfico del
+  puntero del ratón que el diseñador pega en los frames de hover para indicar
+  qué es clicable. No se copia a `src/assets` ni se renderiza.
 - Pantalla principal: `Desktop - Palette - Default` (`19:225`), 1440×900.
 - Hay pantallas hermanas para tablet 768×1024 y mobile 375×812, preview,
   menús, toast, tooltip y mobile landscape 667×375.
 
-## 7. Pendiente / siguiente tanda
+## 9. Pendiente / siguiente tanda
 
 1. `src/lib/color.ts` — conversión hex↔HSL, luminancia/contraste para decidir
    `--color-on-swatch-*`, y el clamp de saturación/luz de cada banda.
@@ -205,19 +523,45 @@ cosa**:
 5. `src/state/` — reducer único: colores, locks, modo, historial, preview.
 6. Tokens de runtime: escribir `--swatch-N` y los 5 roles en el `<html>` o en el
    contenedor de la paleta según cambie el estado.
-7. Átomos → moléculas → organismos → `PalettePage`.
-8. Export: confirmar `vite-plugin-svgr` (decisión abierta) o un componente
-   `Icon` que lea del sprite, para que los iconos hereden `currentColor`.
+7. Átomos → moléculas → organismos → `PalettePage`. Hechos: `atoms/Icon`
+   (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1) y todo `Palette type`
+   (§6.4). Siguiente: el botón `Palette type button` + su menú (popover con
+   `row-compact`), la barra de cabecera (tabs con roving tabindex, undo/redo,
+   toggles) y la molécula de swatch.
+8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
-## 8. Notas y decisiones abiertas
+## 10. Notas y decisiones abiertas
 
-- **Iconos:** los SVG del starter traen `stroke="#1b1f24"` fijo. Antes de usarlos
-  hay que normalizarlos a `currentColor`; los `icon-mode-*` son la excepción
-  (aro en `--color-border` + 5 puntos con colores fijos, no monocromos).
+- ~~**Iconos:** los SVG del starter traen `stroke="#1b1f24"` fijo.~~ Resuelto en
+  §6.2: 18 archivos normalizados a `currentColor` / `var(--color-border)` /
+  `var(--color-swatch-edge)`. Los `icon-mode-*` mantienen los 5 rellenos fijos
+  porque son la ilustración del modo.
 - **Logo:** no se exporta. El wordmark "paintbox" es texto (Funnel Display
   28/600) y al exportar saldría como contornos; los 5 dots se pintan con
   `--swatch-1…5`.
+- **`cursor-pointer` no se implementa.** En el `.fig` es un dibujo del puntero
+  (componente `22:725`) que se pega como capa absoluta en los frames de hover
+  para señalar la zona clicable. En la app eso es `cursor: pointer`, y el
+  navegador ya lo pone solo en `<button>`, `<a>`, `<summary>` y `<label>` de un
+  control. Si aparece la tentación de añadir `cursor: pointer` a un `<div>` con
+  `onClick`, la señal no es el cursor: es que debería ser un `<button>`.
+  El frame `Desktop - Palette - Hover` (`22:2987`) sí sirve como checklist de
+  interacción: marca tabs, toggle de tema, acciones de cada swatch, botones de
+  modo y `Generate`.
 - **`starter-code/AGENTS.md`** es un duplicado sin trackear del `AGENTS.md` de la
   raíz; conviene borrarlo, pero no se ha hecho sin confirmación.
 - **`AGENTS.md`** tiene cambios sin commitear (sección de Atomic Design añadida
   por el usuario) más la actualización acordada pendiente de escribir.
+- **`@chromatic-com/storybook` eliminado.** El init lo añade, pero sin token de
+  Chromatic no hace nada y suma dependencia. Se puede recuperar con
+  `npx storybook add @chromatic-com/storybook` cuando haya CI que suba snapshots.
+- **Efectos secundarios del init en la raíz del repo:** `AGENTS.md` y `CLAUDE.md`
+  tienen ahora una sección `storybook-skills` entre marcadores (para quitarla,
+  borra el bloque), y se crearon `.agents/skills/`, `.claude/skills/` y
+  `skills-lock.json`. Esas skills son las que hacen que un agente escriba stories
+  y las testee; si no se quieren versionar, hay que añadirlas al `.gitignore`.
+- **TypeScript 7 vs docgen:** ver §5. Las stories y los tests funcionan; solo la
+  tabla de props automática queda degradada. Pendiente de decidir si se instala
+  TS 6 en paralelo.
+- **`.storybook/` está excluido de `oxlint`** (`ignorePatterns`), porque
+  `preview.tsx` es configuración y no un componente con Fast Refresh.

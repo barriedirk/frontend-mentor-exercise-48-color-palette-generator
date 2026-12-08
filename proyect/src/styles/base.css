@@ -40,11 +40,12 @@
   }
 
   /* Visible, high-contrast focus ring on everything interactive. The offset
-     keeps it clear of the 2px swatch edge where the two would otherwise merge. */
+     keeps it clear of the 2px swatch edge where the two would otherwise merge.
+     The outline follows each element's own border-radius; do not set a radius
+     here, or focusing a pill-shaped button would square it. */
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-    border-radius: var(--corner-radius-8);
   }
 
   ::selection {

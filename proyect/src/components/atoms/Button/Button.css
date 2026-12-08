@@ -1,0 +1,150 @@
+/**
+ * Button — one native <button>, three skins.
+ *
+ * Figures come from the `Tab`, `Header button`, `Header button labelled` and
+ * `Generate` component sets in `figma/color-palette-generator.fig`:
+ *
+ *              height  inline padding  gap  font     radius
+ *   ghost       40      12              8    14/700   full
+ *   tab         40      16 (sm: 12)     8    14/700   full
+ *   primary     48      20 (lg: 32)     8    16/700   full
+ *
+ * The persistent states are driven by ARIA, not by a prop: `aria-selected`
+ * (tab) and `aria-pressed` (toggle) both get the same "on" skin, so the visual
+ * cannot disagree with what assistive tech is told. Transient states are
+ * pseudo-classes.
+ */
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-100);
+    block-size: 40px;
+    padding-inline: var(--spacing-150);
+    border: 0;
+    border-radius: var(--corner-radius-full);
+    background-color: transparent;
+    color: var(--color-text);
+    font-family: var(--type-family-sans);
+    font-size: var(--text-body-sm);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-body-sm);
+    white-space: nowrap;
+    user-select: none;
+
+    /* Kept at zero instead of `none` so the 2px state rings can fade in. */
+    box-shadow: inset 0 0 0 0 transparent;
+
+    /* Transparent at rest, not `none`: the focus ring fades in from here
+       instead of from whatever `currentColor` happens to be. */
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+
+    transition:
+      background-color var(--motion-base) var(--motion-standard),
+      box-shadow var(--motion-base) var(--motion-standard),
+      outline-color var(--motion-base) var(--motion-standard);
+  }
+
+  .button svg {
+    flex: none;
+  }
+
+  /* Icon-only: the design's Header button is a 40 × 40 circle. */
+  .button[data-icon-only] {
+    inline-size: 40px;
+    padding-inline: 0;
+  }
+
+  /* ── Ghost ───────────────────────────────────────────────────────── */
+  .button[data-variant="ghost"]:hover:not(:disabled) {
+    background-color: var(--color-surface-alt);
+  }
+
+  /* ── On state: pressed toggle or selected tab ────────────────────── */
+  .button[data-variant="ghost"][data-active="true"],
+  .button[data-variant="tab"][data-active="true"] {
+    background-color: var(--color-surface-alt);
+    box-shadow: inset 0 0 0 2px var(--color-text-muted);
+  }
+
+  /* ── Tab ─────────────────────────────────────────────────────────── */
+  .button[data-variant="tab"] {
+    padding-inline: var(--spacing-200);
+  }
+
+  .button[data-variant="tab"][data-size="sm"] {
+    padding-inline: var(--spacing-150);
+  }
+
+  /* Hovering the selected tab leaves it alone: the ring belongs to "another
+     tab is under the pointer", not to every tab. */
+  .button[data-variant="tab"]:hover:not(:disabled, [data-active="true"]) {
+    box-shadow: inset 0 0 0 2px var(--color-divider);
+  }
+
+  /* ── Primary ─────────────────────────────────────────────────────── */
+  .button[data-variant="primary"] {
+    block-size: 48px;
+    padding-inline: var(--spacing-250);
+    background-color: var(--color-text);
+    color: var(--color-surface);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .button[data-variant="primary"][data-size="lg"] {
+    padding-inline: var(--spacing-400);
+  }
+
+  .button[data-variant="primary"]:hover:not(:disabled, :focus-visible) {
+    outline-color: var(--color-text);
+  }
+
+  /* `:active` covers real presses only, so the inset ring is not a toggle.
+     The design's ring is the page colour at 25%, not a solid light border. */
+  .button[data-variant="primary"]:active:not(:disabled) {
+    box-shadow: inset 0 0 0 4px
+      color-mix(in srgb, var(--color-background) 25%, transparent);
+  }
+
+  .button[data-variant="primary"]:active:not(:disabled, :focus-visible) {
+    outline-color: var(--color-text);
+  }
+
+  /* ── Focus ───────────────────────────────────────────────────────── */
+  /* Last, so it wins over the hover/pressed ink ring. The design's focus ring
+     is 3px at the same 2px offset. */
+  .button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* ── Disabled ────────────────────────────────────────────────────── */
+  /* 40% is the design's disabled icon, and the pointer stays an arrow: a
+     not-allowed cursor would claim a refusal the control is not making. */
+  .button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* ── Shortcut chip ───────────────────────────────────────────────── */
+  .button__text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-150);
+  }
+
+  .button__shortcut {
+    padding-inline: var(--spacing-100);
+    border: 2px solid currentColor;
+    border-radius: var(--corner-radius-8);
+    font-family: inherit;
+    font-size: var(--text-caption);
+    font-weight: inherit;
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-wide);
+    opacity: 0.8;
+  }
+}

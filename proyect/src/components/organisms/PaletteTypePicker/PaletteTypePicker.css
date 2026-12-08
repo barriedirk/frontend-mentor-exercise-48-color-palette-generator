@@ -1,0 +1,22 @@
+/**
+ * PaletteTypePicker — the five modes as one radio group.
+ *
+ * The group fills the width its template gives it. On desktop the cells hug
+ * their labels (the design's group is 530 wide); on the tablet `cell` size they
+ * share the width equally, which is how the design draws the 704-wide group.
+ */
+@layer components {
+  .palette-type-picker {
+    display: flex;
+    gap: var(--spacing-050);
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .palette-type-picker[data-layout="cell"] .palette-type-option {
+    flex: 1 1 0;
+  }
+}

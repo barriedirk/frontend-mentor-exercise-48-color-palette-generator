@@ -1,0 +1,126 @@
+/**
+ * PaletteTypeOption — one native radio, four sizes.
+ *
+ * Figures come from the `Palette type` component set in
+ * `figma/color-palette-generator.fig`:
+ *
+ *              height  padding  gap  icon  radius  type
+ *   label       69      8/12     4    32    16      13/700
+ *   cell        61      8/12     4    24    16      13/700
+ *   row         61      8/16     12   24    12      16/700 over 14/400
+ *   row-compact 53      4/16     12   24    12      16/700 over 14/400
+ *
+ * Hover and selected are the design's 2px inset ring; selected adds the
+ * `surface-alt` fill. Focus is the shared 3px `--color-focus` ring at 2px, drawn
+ * by the radio itself, which is stretched over the box.
+ */
+@layer components {
+  .palette-type-option {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-050);
+    min-block-size: 69px;
+    padding: var(--spacing-100) var(--spacing-150);
+    border-radius: var(--corner-radius-16);
+    color: var(--color-text);
+    font-family: var(--type-family-sans);
+    font-size: var(--text-caption);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-wide);
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+
+    /* Zero-width instead of `none` so the ring can fade in. */
+    box-shadow: inset 0 0 0 0 transparent;
+
+    transition:
+      background-color var(--motion-base) var(--motion-standard),
+      box-shadow var(--motion-base) var(--motion-standard);
+  }
+
+  /* Transparent and stretched over the box: it is the click target, the real
+     radio for assistive tech, and the element the focus ring is drawn on. */
+  .palette-type-option__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  .palette-type-option__input:focus-visible {
+    outline-width: 3px;
+  }
+
+  .palette-type-option__diagram {
+    flex: none;
+  }
+
+  /* ── Hover and selected ──────────────────────────────────────────── */
+  .palette-type-option:hover:not(:has(input:checked)) {
+    box-shadow: inset 0 0 0 2px var(--color-divider);
+  }
+
+  .palette-type-option:has(input:checked) {
+    background-color: var(--color-surface-alt);
+    box-shadow: inset 0 0 0 2px var(--color-text-muted);
+  }
+
+  /* ── Tablet cell ─────────────────────────────────────────────────── */
+  .palette-type-option[data-layout="cell"] {
+    min-block-size: 61px;
+  }
+
+  /* ── Phone menu rows ─────────────────────────────────────────────── */
+  .palette-type-option[data-layout="row"],
+  .palette-type-option[data-layout="row-compact"] {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--spacing-150);
+    inline-size: 100%;
+    min-block-size: 61px;
+    padding: var(--spacing-100) var(--spacing-200);
+    border-radius: var(--corner-radius-12);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-normal);
+    text-align: start;
+  }
+
+  .palette-type-option[data-layout="row-compact"] {
+    min-block-size: 53px;
+    padding-block: var(--spacing-050);
+  }
+
+  .palette-type-option__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The tick sits at the far edge, so the name row stretches. */
+  .palette-type-option__name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-150);
+  }
+
+  .palette-type-option__description {
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+    font-weight: var(--type-weight-regular);
+    line-height: var(--leading-body-sm);
+  }
+}
