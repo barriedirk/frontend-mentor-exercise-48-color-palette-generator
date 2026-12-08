@@ -1,0 +1,43 @@
+/*
+ * Story-only page stand-in: a header with the brand and the Copy palette
+ * trigger at the right edge, matching where the three frames put it. The sheet
+ * and menu hang from that trigger; the landscape panel ignores it and sits in
+ * the bottom-left, so the header is the only thing to position.
+ */
+.copy-palette-menu-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  min-block-size: 100dvh;
+  padding: var(--spacing-150);
+  background-color: var(--color-background);
+  font-family: var(--type-family-sans);
+}
+
+/* 48px page inset on desktop, as the frame measures. */
+@media (width >= 768px) {
+  .copy-palette-menu-demo {
+    padding: var(--spacing-500) var(--spacing-600);
+  }
+}
+
+.copy-palette-menu-demo__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-200);
+}
+
+.copy-palette-menu-demo__brand {
+  font-family: var(--type-family-display);
+  font-size: var(--text-display);
+  font-weight: var(--type-weight-semibold);
+  line-height: var(--leading-display);
+}
+
+.copy-palette-menu-demo__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}

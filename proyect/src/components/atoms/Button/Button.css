@@ -10,9 +10,9 @@
  *   primary     48      20 (lg: 32)     8    16/700   full
  *
  * The persistent states are driven by ARIA, not by a prop: `aria-selected`
- * (tab) and `aria-pressed` (toggle) both get the same "on" skin, so the visual
- * cannot disagree with what assistive tech is told. Transient states are
- * pseudo-classes.
+ * (tab), `aria-pressed` (toggle) and `aria-expanded` (disclosure) all get the
+ * same "on" skin, so the visual cannot disagree with what assistive tech is
+ * told. Transient states are pseudo-classes.
  */
 @layer components {
   .button {

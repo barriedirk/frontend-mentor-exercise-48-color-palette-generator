@@ -53,11 +53,14 @@ export function Button({
 }: ButtonProps) {
   /**
    * The "on" skin follows the semantics instead of a second prop: a toggle is
-   * on when `aria-pressed` says so and a tab when `aria-selected` does, so the
-   * picture and what a screen reader announces cannot drift apart.
+   * on when `aria-pressed` says so, a tab when `aria-selected` does and a
+   * disclosure when `aria-expanded` does, so the picture and what a screen
+   * reader announces cannot drift apart.
    */
   const active =
-    isOn(rest["aria-pressed"]) || isOn(rest["aria-selected"]);
+    isOn(rest["aria-pressed"]) ||
+    isOn(rest["aria-selected"]) ||
+    isOn(rest["aria-expanded"]);
   const iconOnly = icon != null && (children == null || children === false);
 
   return (

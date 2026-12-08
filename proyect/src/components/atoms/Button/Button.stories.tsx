@@ -111,6 +111,23 @@ export const ToggleOn = meta.story({
   },
 });
 
+/**
+ * A disclosure that is open takes the same "on" skin as a toggle or tab.
+ * `Copy palette` is this state while its menu is open.
+ */
+export const DisclosureOpen = meta.story({
+  args: {
+    icon: <Icon name="copy-all" />,
+    children: "Copy palette",
+    "aria-expanded": true,
+  },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Copy palette" });
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(button).toHaveAttribute("data-active", "true");
+  },
+});
+
 export const Generate = meta.story({
   args: {
     variant: "primary",

@@ -28,7 +28,8 @@ tenga que releer el diseño.
 | Molécula `PaletteTypeButton` (2 anchos, open/pending) + stories | ✅ |
 | Molécula `CopyOption` (fila del menú de copiar, estado copied) + stories | ✅ |
 | Organismo `PaletteTypeMenu` (popover column/landscape) + stories | ✅ |
-| Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts` hecho) |
+| Organismo `CopyPaletteMenu` (popover menu/sheet/landscape) + `lib/clipboard` + stories | ✅ |
+| Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts`, `clipboard.ts` hechos) |
 | Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
 | Pantalla `Preview` / Sample page | ⏳ |
@@ -78,9 +79,10 @@ proyect/
 │   │   ├── molecules/CopyOption/                    # fila del menú de copiar (formato + preview)
 │   │   ├── organisms/PaletteTypePicker/             # fieldset de los 5 modos
 │   │   ├── organisms/PaletteTypeMenu/               # trigger + popover (column / landscape)
+│   │   ├── organisms/CopyPaletteMenu/               # trigger + popover (menu / sheet / landscape)
 │   │   ├── templates/ pages/                        # vacías, por ahora
 │   ├── dev/                 # TokensPreview + su story: smoke test del token layer
-│   ├── lib/                 # lógica pura (pendiente)
+│   ├── lib/                 # lógica pura: paletteModes.ts, clipboard.ts
 │   ├── state/               # store (pendiente)
 │   ├── styles/
 │   │   ├── index.css        # orden de @layer + imports
@@ -579,8 +581,8 @@ Decisiones:
 - **Sin story de hover**, por la misma razón que en `PaletteTypeButton`: se
   comprobó con puntero real y el fondo da `--color-surface-alt`.
 - **El menú no vive aquí.** El organismo `Copy palette menu` (tres
-  `CopyOption`, cabecera y toast) es el siguiente paso; esta molécula no lo
-  importa.
+  `CopyOption`, cabecera y devolución del resultado) es el siguiente paso; esta
+  molécula no lo importa.
 
 ### 6.7 `Palette type menu` — organism ✅
 
@@ -662,7 +664,90 @@ Decisiones:
   Escape y el toque fuera) y comprueba que `aria-expanded` y el foco siguen.
   El comportamiento nativo se comprobó con Playwright y puntero real.
 
-### 6.8 Stories
+### 6.8 `Copy palette menu` — organism ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `organisms/CopyPaletteMenu` | Trigger + panel: tres `CopyOption`, cabecera, copia y cierre |
+| `lib/clipboard.ts` | `copyText`: `true` si el clipboard aceptó, `false` ante cualquier rechazo |
+
+Combina el `Button` de cabecera con las tres filas de `CopyOption` y posee el
+estado abierto/cerrado. El set `Copy palette menu` (`383:1129`) tiene `Menu` y
+`Sheet`; el apaisado sale de otra instancia (`390:1167`):
+
+| Layout | tamaño | filas | radio | sombra | trigger |
+|---|---|---|---|---|---|
+| `menu` | 272 × 254 | 69 | 20 | — | 133 × 40 con texto |
+| `sheet` | 359 × 295 | 80 | 16 | `shadow-lg` | 40 × 40, solo icono |
+| `landscape` | 459 × 295, abajo a la izquierda | 80 | 16 | `shadow-lg` | 40 × 40, solo icono |
+
+Padding 8, borde 1px `divider`, cabecera 13/700 `text-muted` con 8/12/4 y filas
+que llenan el panel. `sheet` y `landscape` añaden 12px de padding en bloque,
+que es lo que lleva sus filas de 80 al offset 42 del frame y deja el panel en
+295. En `menu` y `sheet` el panel cuelga 8px por debajo del trigger y su borde
+derecho sobresale 4px (donde cae el aro de abierto); `landscape` ignora el
+trigger y se pega abajo a la izquierda a 8px.
+
+Decisiones:
+
+- **`popover="auto"` nativo otra vez.** Top layer, light dismiss, Escape y el
+  click de fuera que sigue llegando a la página son del navegador; el trigger
+  usa `popovertarget` y `aria-expanded`. `aria-controls` apunta al panel y
+  `role="group"` + la cabecera le dan nombre accesible.
+- **Al abrir, foco a la primera opción.** Lo pide la especificación. Se hace en
+  `toggle`, con el panel ya visible; el foco es programático y `:focus-visible`
+  decide el anillo, así que un click real no lo dibuja y el teclado sí
+  (comprobado con Playwright: `false` / `true`). Tab recorre las tres filas.
+- **Cerrar devuelve el foco antes de ocultar.** El camino de la elección enfoca
+  el trigger y después llama a `hidePopover()`, para que el orden no dependa de
+  si el navegador restaura el foco. Escape y el click de fuera los resuelve el
+  navegador; con entrada real el foco vuelve al trigger en Escape, y en un click
+  de fuera se queda donde el usuario acaba de pulsar.
+- **La copia es honesta.** `copyText` convierte en `false` un contexto sin
+  `navigator.clipboard`, un permiso denegado o un documento sin foco; nunca
+  lanza. La fila se enciende solo con `true`, y el panel espera 600ms para que
+  el tick se vea antes de cerrarse. Con `false` no hay tick, el menú sigue
+  abierto y no se cierra solo.
+- **El toast no vive en este organismo.** El mismo `Toast` sirve para copiar un
+  hex y para Generate con todo bloqueado, así que es de la página (una sola live
+  region). El menú entrega `onCopyResult(option, ok)` y la página decide el
+  mensaje: "Copied as CSS variables" / "Copied as hex codes" / "Copied a link
+  to this palette" o "Couldn't copy the palette. Try again.". Así el organismo
+  no inventa un mensaje que la página no pueda compartir.
+- **El payload no es el preview.** El preview es una muestra de una línea; el
+  payload es lo que se copia. En el link el preview describe el destino
+  ("Opens these exact colours") en vez de enseñar la URL entera. Los previews
+  los pasa la página con la paleta del momento de abrir.
+- **CSS anchor positioning, con respaldo medido.** `anchor(bottom) + 8px` y
+  `anchor(right) - 4px`; el signo importa: `anchor(right)` se mide hacia dentro
+  desde el viewport, así que el solape se resta. Sin anchor positioning, un
+  handler de `beforetoggle` mide el trigger y escribe las dos distancias en
+  custom properties. `landscape` no se ancla: su sitio es fijo.
+- **El look de abierto sale de `aria-expanded`.** `Button` aplica su estado
+  "on" cuando el disclosure está expandido: relleno `surface-alt` y aro interior
+  de 2px `text-muted`, que es exactamente el relleno y el stroke del frame. No
+  hay un segundo prop que pueda contradecir lo que se anuncia.
+- **Ancho de escritorio: 272, no 267.2.** El componente del sistema mide 272 y
+  la instancia del frame 267.2 (4.8px menos, sin motivo aparente); se respeta el
+  componente. La diferencia solo cambia dónde trunca el preview de hex.
+- **`useId` saneado para `anchor-name`.** El id de React vale como `id` pero no
+  siempre como ident CSS; el organismo se queda con letras, dígitos, `_` y `-`.
+- **El temporizador se cancela al cerrar.** Si el usuario cierra durante los
+  600ms, no queda un `setTimeout` que cierre un menú reabierto; `copiedId`
+  también se limpia. Una copia en vuelo se ignora si el panel ya no está
+  abierto, pero su resultado se comunica igual, que es lo que pasó.
+- **Medidas verificadas contra el `.fig`:** 272×254.2, 359×294.9 y 459×294.9;
+  gap de 8px y borde derecho a 4px en los dos desplegables, 8/8 en apaisado.
+  `compare_image` con umbral 16 da **0 % de píxeles no-texto** en los tres; el
+  total es 3.7 % en `menu`, 2.5 % en `sheet` y 2.0 % en `landscape`, todo
+  bordes de glifo. Las diferencias grandes del primer intento eran el anillo de
+  foco que deja `userEvent` en los tests, no un fallo de layout.
+- **9 stories:** cerrado, los tres layouts, copiado con tick y cierre a 600ms,
+  fallo que deja abierto, teclado, cierre de plataforma y dark. El cierre con
+  Escape/light dismiss se comprobó con Playwright y entrada real, porque
+  `userEvent` no los dispara.
+
+### 6.9 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -721,9 +806,9 @@ cosa**:
 7. Átomos → moléculas → organismos → `PalettePage`. Hechos: `atoms/Icon`
    (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1), todo `Palette type`
    (§6.4), `molecules/PaletteTypeButton` (§6.5), `molecules/CopyOption`
-   (§6.6) y `organisms/PaletteTypeMenu` (§6.7). Siguiente: `Copy palette menu`
-   (tres `CopyOption`, cabecera y toast), la barra de cabecera (tabs con roving
-   tabindex, undo/redo, toggles) y la molécula de swatch.
+   (§6.6), `organisms/PaletteTypeMenu` (§6.7), `organisms/CopyPaletteMenu`
+   (§6.8) y `lib/clipboard`. Siguiente: la barra de cabecera (tabs con roving
+   tabindex, undo/redo, toggles), el `Toast` de página y la molécula de swatch.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas

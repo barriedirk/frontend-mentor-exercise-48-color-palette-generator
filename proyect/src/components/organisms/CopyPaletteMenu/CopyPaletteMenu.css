@@ -1,0 +1,122 @@
+/**
+ * CopyPaletteMenu — the header disclosure that copies the whole palette.
+ *
+ * Figures come from the `Copy palette menu` component set (383:1129) and the
+ * three frames that place it:
+ *
+ *   layout      size        rows  radius  shadow  trigger
+ *   menu        272 × 254   69    20      none    labelled header button
+ *   sheet       359 × 295   80    16      lg      40px icon
+ *   landscape   459 × 295   80    16      lg      40px icon
+ *
+ * The heading is 13/700 caption in `text-muted` with 8/12/4 padding; the
+ * panels share an 8px inline padding and a 1px divider border. The sheet and
+ * landscape add 12px of block padding, which is what puts their 80px rows at
+ * the frame's 42px offset and keeps the panel 295 tall.
+ *
+ * Placement follows the frames: `menu` and `sheet` hang below the trigger,
+ * right edges 4px past the button's own (where its ring sits); `landscape`
+ * ignores the trigger and sits in the bottom-left corner. CSS anchor
+ * positioning does the two dropdown distances; the component measures them
+ * when `anchor()` is missing (see the `@supports not` branch).
+ */
+@layer components {
+  /* No layout box of its own: the trigger stays a direct child of the page's
+     header row, and the panel lives in the top layer. */
+  .copy-palette-menu {
+    display: contents;
+  }
+
+  .copy-palette-menu__trigger {
+    anchor-name: var(--copy-palette-menu-anchor);
+  }
+
+  .copy-palette-menu__panel {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-block-size: calc(100dvh - var(--spacing-200));
+    padding: var(--spacing-100);
+    overflow-y: auto;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--corner-radius-16);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--type-family-sans);
+  }
+
+  /* The heading is the group's accessible name; it is also visible copy. */
+  .copy-palette-menu__heading {
+    margin: 0;
+    padding: var(--spacing-100) var(--spacing-150) var(--spacing-050);
+    color: var(--color-text-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  /* ── Desktop dropdown: no shadow, wider corners, 69px rows ────────── */
+  .copy-palette-menu[data-layout="menu"] .copy-palette-menu__panel {
+    inline-size: 272px;
+    max-inline-size: calc(100% - var(--spacing-200));
+    border-radius: var(--corner-radius-20);
+  }
+
+  .copy-palette-menu[data-layout="menu"] .copy-option {
+    padding-block: var(--spacing-150);
+  }
+
+  /* ── Sheet and landscape: 80px rows and the shared elevation ──────── */
+  .copy-palette-menu[data-layout="sheet"] .copy-palette-menu__panel,
+  .copy-palette-menu[data-layout="landscape"] .copy-palette-menu__panel {
+    padding-block: var(--spacing-150);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .copy-palette-menu[data-layout="sheet"] .copy-option,
+  .copy-palette-menu[data-layout="landscape"] .copy-option {
+    align-items: center;
+    block-size: 80px;
+  }
+
+  /* On a phone the sheet spans the page minus its 8px margins; the right
+     anchor and the trigger's 12px page inset leave exactly that width. */
+  .copy-palette-menu[data-layout="sheet"] .copy-palette-menu__panel {
+    inline-size: min(359px, calc(100% - var(--spacing-200)));
+  }
+
+  /* Landscape does not follow the trigger: bottom-left, like the palette-type
+     menu, so the colours and the controls stay clear. */
+  .copy-palette-menu[data-layout="landscape"] .copy-palette-menu__panel {
+    inset-block: auto var(--spacing-100);
+    inset-inline: var(--spacing-100) auto;
+    inline-size: min(459px, calc(100% - var(--spacing-200)));
+  }
+
+  .copy-palette-menu[data-layout="menu"] .copy-palette-menu__panel,
+  .copy-palette-menu[data-layout="sheet"] .copy-palette-menu__panel {
+    position-anchor: var(--copy-palette-menu-anchor);
+  }
+
+  @supports (inset-block-start: anchor(bottom)) {
+    /* 8px below the button; the panel's right edge reaches 4px past the
+       button's own, where the open ring sits. `anchor(right)` is measured
+       inwards from the viewport, so the overhang is subtracted. */
+    .copy-palette-menu[data-layout="menu"] .copy-palette-menu__panel,
+    .copy-palette-menu[data-layout="sheet"] .copy-palette-menu__panel {
+      inset-block: calc(anchor(bottom) + var(--spacing-100)) auto;
+      inset-inline: auto calc(anchor(right) - var(--spacing-050));
+    }
+  }
+
+  @supports not (inset-block-start: anchor(bottom)) {
+    /* The two distances are measured on open and on resize; the defaults keep
+       the panel attached to the top-right corner until that happens. */
+    .copy-palette-menu[data-layout="menu"] .copy-palette-menu__panel,
+    .copy-palette-menu[data-layout="sheet"] .copy-palette-menu__panel {
+      inset-block: var(--copy-palette-menu-top, var(--spacing-600)) auto;
+      inset-inline: auto var(--copy-palette-menu-right, var(--spacing-100));
+    }
+  }
+}
