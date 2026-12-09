@@ -1,0 +1,92 @@
+/**
+ * Toast — the dark result pill.
+ *
+ * The design's component frame is 36px tall (8 + 20.3 + 8), but its tablet and
+ * phone instances are 40. The one rule that fits every screen is a 40px
+ * minimum with the same 8/16 padding: short messages sit in a 40px pill, and a
+ * message that wraps grows by whole lines instead of jumping to the design's
+ * one-off 72px two-line instance. That is the agreed normalisation, so `hug`
+ * and `wide` are 4px taller than the 1440 component.
+ *
+ * The pill is `pointer-events: none` and `aria-hidden` by contract: the page
+ * announces it through its single polite live region, and nothing here is
+ * focusable or clickable.
+ */
+@layer components {
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-100);
+
+    min-block-size: 40px;
+    padding: var(--spacing-100) var(--spacing-200);
+    border-radius: var(--corner-radius-20);
+    background-color: var(--color-text);
+    color: var(--color-surface);
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      var(--shadow-md);
+
+    font-size: var(--text-body-sm);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-body-sm);
+
+    pointer-events: none;
+
+    /* Kept in the DOM so the exit can play; hidden from hit testing and from
+       layout reading while closed. The page positions the layer. */
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity var(--motion-base) var(--motion-standard),
+      translate var(--motion-base) var(--motion-standard),
+      visibility 0s linear var(--motion-base);
+  }
+
+  .toast[data-open] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--motion-base) var(--motion-standard),
+      translate var(--motion-base) var(--motion-standard);
+  }
+
+  .toast__message {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* ── Width variants ──────────────────────────────────────────────── */
+  .toast[data-width="hug"],
+  .toast[data-width="wide"] {
+    justify-content: center;
+    inline-size: max-content;
+  }
+
+  /* A hug that lands within 16px of a well edge widens evenly to this. The
+     minimum is a plain 313px because a percentage minimum collapses to zero
+     inside a shrink-to-fit box, as a story's centred root is; the cap is the
+     real guard, and the page only uses this width where the column is wider
+     than 313px. */
+  .toast[data-width="wide"] {
+    min-inline-size: 313px;
+    max-inline-size: 100%;
+  }
+
+  .toast[data-width="full"] {
+    justify-content: flex-start;
+    inline-size: 100%;
+  }
+
+  /* The project's blanket reduced-motion rule zeroes durations but not the
+     `visibility` delay, which would keep the closed pill hit-testable for
+     another 220ms. The spec asks for no movement and no delay at all. */
+  @media (prefers-reduced-motion: reduce) {
+    .toast,
+    .toast[data-open] {
+      transition: none;
+    }
+  }
+}

@@ -1016,7 +1016,65 @@ Decisiones:
   `FocusShowsAndEscapeDismisses`, `TouchIgnored`, `DisabledTrigger`,
   `HiddenWhileMenuOpen` y `AllSides`.
 
-### 6.13 Stories
+### 6.13 `Toast` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/Toast` | La píldora de resultado: `message`, `tone` (`success | failure`), `width` (`hug | wide | full`) y `open` controlado |
+| `molecules/Toast/Toast.stories.tsx` | 10 stories; éxito, fallo, ancho wide, full, dos líneas, cerrado, entrada/salida, autodismiss, mensaje nuevo y hoja de mensajes |
+
+El `Toast` (`6:391`) es un set con `Result` × `Width`. Medidas comunes: padding
+8/16, gap 8, radio full, texto 14/700/20.3, icono de 20, relleno `#1b1f24`,
+texto blanco y aro blanco de 2px por fuera. `Full` y `Wide` llevan sombra
+`0 3 8 #1b1f24/10.2 %`; el `Hug` del `.fig` no la tiene.
+
+Decisiones:
+
+- **40px de alto mínimo, no 36.** El frame de 1440 mide 36.3 (8 + 20.3 + 8),
+  pero las instancias de tablet y móvil miden 40. Una sola regla para todas las
+  pantallas: `min-block-size: 40px` con el mismo padding.
+- **Dos líneas crecen por líneas enteras.** El mensaje largo da
+  8 + 2 × 20.3 + 8 ≈ 56.6, no los 72 de la instancia suelta de móvil, que
+  además usaba padding 16. Es la normalización acordada para el punto 3.
+- **Sombra en los tres anchos.** El `.fig` solo la dibuja en `Full` y `Wide`;
+  se usa `--shadow-md` también en `Hug` para que la píldora se separe igual de
+  un pozo de color. Es intencionado, no una fuga del diseño.
+- **`width` replica las variantes del set.** `hug` mide su texto; `wide` tiene
+  313px de mínimo; `full` llena su colocación y alinea al inicio. El mínimo de
+  `wide` es un 313px plano, no `min(313px, 100%)`: un porcentaje en un
+  contenedor shrink-to-fit (la raíz centrada de una story) se resuelve como
+  auto y el ancho se quedaba en 164. El tope real es `max-inline-size: 100%`, y
+  la página solo usa `wide` donde la columna supera 313.
+- **Presentación pura.** `aria-hidden` y `pointer-events: none`: no es
+  focusable, no se puede clicar y no se lee. La página es dueña de la región
+  viva `polite` y del timer de 1.6s, porque esa misma región anuncia cosas que
+  no son toasts. El componente solo pinta y se abre o cierra con `open`.
+- **Entrada y salida de 220ms.** Fundido más 8px de deslizamiento desde arriba.
+  Con reduced motion se quitan las transiciones enteras: el token de duración
+  se pone a 0, pero el retardo de `visibility` no, y la píldora cerrada
+  seguiría recibiendo hits durante otro `--motion-base`.
+- **Mensaje nuevo sin reentrada.** Si `open` sigue verdadero y solo cambia
+  `message`, el texto se sustituye en el mismo frame; el timer lo reinicia la
+  página. `NewMessageRestartsTimer` lo prueba.
+- **Cerrado sigue en el DOM.** `visibility: hidden` + `opacity: 0` deja que la
+  salida se reproduzca; al terminar, la visibilidad se retrasa
+  `--motion-base`. No hay desmontaje ni salto de layout.
+- **Medida contra el `.fig` con `compare_image` (umbral 16):** Default 15.65 %
+  (9.33 no-texto, 6.32 texto), Failure 17.26 %, Wide 10.62 % y Full 11.47 %.
+  El porcentaje es alto por la normalización de altura: la referencia mide 36
+  y la implementación 40, así que el texto cae ~2px más abajo y la banda del
+  aro se desplaza. En horizontal las cajas coinciden: 163.42 vs 164, 272.95 vs
+  273, 313 vs 313 y 351 vs 351.
+- **10 stories:** `Default`, `Failure`, `Wide`, `Full`, `FullTwoLines`,
+  `Hidden`, `EntersAndLeaves`, `AutoDismiss`, `NewMessageRestartsTimer` y
+  `AllMessages`.
+
+Notas de los tests, no del componente: cualquier story que mida texto espera
+`document.fonts.ready` (la fuente de reserva es más ancha y daba 176 en vez de
+164); no se afirma el keyword de `justify-content` porque Chrome lo serializa
+como `flow-start`, y un `translate` cero se serializa con un solo valor.
+
+### 6.14 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -1077,10 +1135,12 @@ cosa**:
    (§6.4), `molecules/PaletteTypeButton` (§6.5), `molecules/CopyOption`
    (§6.6), `organisms/PaletteTypeMenu` (§6.7), `organisms/CopyPaletteMenu`
    (§6.8), `molecules/SwatchLock` (§6.9), `molecules/SwatchCopyHex` (§6.10),
-   `molecules/Swatch` (§6.11), `molecules/Tooltip` (§6.12) y `lib/clipboard`.
+   `molecules/Swatch` (§6.11), `molecules/Tooltip` (§6.12),
+   `molecules/Toast` (§6.13) y `lib/clipboard`.
    Siguiente: la barra de cabecera (tabs con roving tabindex, undo/redo,
-   toggles), el `Toast` de página y `PalettePage`. El layout `Row Compact` del
-   swatch (apaisado móvil) queda para esa tanda.
+   toggles), el controlador de página del Toast (región viva + timer de 1.6s)
+   y `PalettePage`. El layout `Row Compact` del swatch (apaisado móvil) queda
+   para esa tanda.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas
@@ -1118,3 +1178,14 @@ cosa**:
   TS 6 en paralelo.
 - **`.storybook/` está excluido de `oxlint`** (`ignorePatterns`), porque
   `preview.tsx` es configuración y no un componente con Fast Refresh.
+- **Toast sobre la cabecera en tablet y móvil.** El diseño lo coloca encima del
+  header y se acepta como intencionado: es un aviso temporal, no parte del
+  layout. La región viva y el timer de 1.6s vivirán en la página, no en la
+  molécula, porque la misma región anuncia también mensajes que no son toasts.
+- **El menú y el Toast se resuelven con `z-index` por ahora.** La alternativa
+  era que la página midiera el rect del menú y desplazara el toast. Se descarta
+  hasta montar la cabecera y `CopyPaletteMenu`, que es donde se ve la geometría
+  real; si el menú lo tapa de forma fea, se cambia entonces.
+- **La sombra del Toast va en los tres anchos.** El `.fig` solo la dibuja en
+  `Full` y `Wide`; en `Hug` se añade `--shadow-md` a propósito para que la
+  píldora se separe igual de un pozo de color.

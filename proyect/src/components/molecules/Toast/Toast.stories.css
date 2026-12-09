@@ -1,0 +1,39 @@
+/* A camera-width frame: the full-width toast fills its column, so the story
+   has to give it the phone's 351 or the tablet's 704. */
+.toast-column {
+  display: grid;
+}
+
+/* Demo staging: the toast is in flow here, so a fixed stage keeps the buttons
+   from jumping when the pill appears and disappears. */
+.toast-demo {
+  display: grid;
+  gap: var(--spacing-300);
+  justify-items: center;
+}
+
+.toast-demo__stage {
+  display: grid;
+  place-items: center;
+  min-block-size: 56px;
+  inline-size: 100%;
+}
+
+.toast-demo__actions {
+  display: flex;
+  gap: var(--spacing-100);
+}
+
+/* The message sheet: natural widths, aligned to the start, plus the phone
+   column for the wrapped sentence. */
+.toast-gallery {
+  display: grid;
+  gap: var(--spacing-200);
+  justify-items: start;
+  padding: var(--spacing-500);
+  background-color: var(--color-background);
+}
+
+.toast-gallery__phone {
+  inline-size: 351px;
+}
