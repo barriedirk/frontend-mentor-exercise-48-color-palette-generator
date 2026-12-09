@@ -1,0 +1,104 @@
+/**
+ * Tooltip — the dark pill that recalls a control's action and shortcut.
+ *
+ * The pill is 25px tall in Figma because its 2px white stroke sits OUTSIDE
+ * the frame, as the design's strokes do: the dark fill is the whole layout
+ * box, and the ring separates it from whatever colour is behind. A border
+ * would either add 4px to the box or eat into the design's padding, so the
+ * ring is a spread shadow that leaves layout untouched.
+ *
+ * The fade is the only motion; the 8px gap never animates. The spec gives the
+ * tooltip a `--motion-fast` delay and a `--motion-base` fade, unlike the
+ * toast, which also slides 8px; a tooltip that moved would draw the eye it is
+ * meant to avoid taking.
+ */
+@layer components {
+  .tooltip {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .tooltip__bubble {
+    position: absolute;
+    z-index: 1;
+
+    /* Default placement: centred below the trigger. */
+    inset-block-start: calc(100% + var(--spacing-100));
+    inset-inline-start: 50%;
+    translate: -50% 0;
+
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-100);
+    padding: var(--spacing-050) var(--spacing-150);
+
+    border-radius: var(--corner-radius-full);
+    background-color: var(--color-text);
+    color: var(--color-surface);
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      var(--shadow-md);
+
+    font-size: var(--text-caption);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-wide);
+    white-space: nowrap;
+
+    /* Hidden but still in the DOM, so the fade can run both ways. Visibility
+       also takes it out of hit testing while closed. */
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--motion-base) var(--motion-standard),
+      visibility 0s linear var(--motion-base);
+  }
+
+  .tooltip[data-open] .tooltip__bubble {
+    visibility: visible;
+    opacity: 1;
+
+    /* Hoverable: a pointer may cross the gap into the pill without the pill
+       vanishing under it (WCAG 1.4.13). The wrapper's pointerleave starts the
+       120ms hide; entering a descendant cancels it. */
+    pointer-events: auto;
+    transition: opacity var(--motion-base) var(--motion-standard);
+  }
+
+  .tooltip__shortcut {
+    font: inherit;
+    opacity: 0.8;
+  }
+
+  /* ── Placement ───────────────────────────────────────────────────── */
+  .tooltip[data-side="top"] .tooltip__bubble {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + var(--spacing-100));
+  }
+
+  .tooltip[data-side="right"] .tooltip__bubble {
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + var(--spacing-100));
+    translate: 0 -50%;
+  }
+
+  .tooltip[data-side="left"] .tooltip__bubble {
+    inset-block-start: 50%;
+    inset-inline-end: calc(100% + var(--spacing-100));
+    inset-inline-start: auto;
+    translate: 0 -50%;
+  }
+
+  /* The project's blanket reduced-motion rule zeroes durations but not the
+     delays, so a `visibility` transition would keep the closed pill hit-
+     testable for another `--motion-base`. Remove the transition entirely, as
+     the interaction spec asks: no movement, no delay. The JS rest delay is
+     already 0 in this mode. */
+  @media (prefers-reduced-motion: reduce) {
+    .tooltip__bubble,
+    .tooltip[data-open] .tooltip__bubble {
+      transition: none;
+    }
+  }
+}

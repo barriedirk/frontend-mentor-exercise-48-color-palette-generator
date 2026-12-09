@@ -952,7 +952,65 @@ Decisiones:
   afirman con `boundingBox` (259 × 679, 351 × 113.6, 704 × 147.8) y el orden de
   foco con `userEvent.tab()`.
 
-### 6.12 Stories
+### 6.12 `Tooltip` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/Tooltip` | La píldora de ayuda: `label` + `shortcut` opcional; dueña del hover, el foco, Escape y del cierre controlado |
+| `molecules/Tooltip/Tooltip.stories.tsx` | 10 stories; abierto con/sin atajo, lado derecho, hover, hoverable, foco + Escape, touch, disabled, menú abierto y galería de lados |
+
+El `Tooltip` (`90:2742`) es un componente suelto, no un set: propiedades
+`Label`, `Shortcut` y `Has shortcut`. Mide 25 de alto, padding 4/12, gap 8,
+radio full, texto 13/700/16.9 con tracking 0.02em, y el atajo al 80 %.
+
+Decisiones:
+
+- **El aro blanco de 2px va por fuera.** Figma lo dibuja con
+  `strokeAlign=OUTSIDE`: el relleno oscuro ocupa todo el frame de 84 × 25 y el
+  aro lo separa de lo que haya detrás. Se implementa con
+  `box-shadow: 0 0 0 2px var(--color-surface)` (más `--shadow-md`), no con
+  `border` (sumaría tamaño) ni con una sombra interior (robaría padding y el
+  relleno dejaría de llenar la caja).
+- **La visibilidad es del componente; el disparador entra como `children`.**
+  Un `Tooltip` que solo pintara la píldora obligaría a cada organismo a
+  repetir los tiempos, el foco y el touch. Así la molécula compone el átomo que
+  recibe, sigue sin lógica de negocio y la cabecera solo aporta el botón.
+- **Un único temporizador para abrir y cerrar**, con el retardo de
+  `--motion-fast` (120 ms) leído del token; con reduced motion el retardo es 0
+  porque el token no cambia. El fundido de 220 ms lo pone CSS. No hay
+  desplazamiento: la guía de interacción solo lo pide para el toast.
+- **Hoverable (WCAG 1.4.13).** La píldora es descendiente del ancla, así que
+  cruzar los 8px y entrar en ella cancela el cierre pendiente; además tiene
+  `pointer-events: auto` mientras está abierta. La story
+  `StaysOpenWhileHovered` lo prueba.
+- **Escape lo descarta sin mover el foco** (la tercera condición de 1.4.13) y
+  `stopPropagation` evita que el mismo Escape cierre también un menú abierto.
+  Vuelve a mostrarse cuando el foco o el puntero salen y regresan.
+- **Touch y disabled no lo abren.** El puntero tiene que ser `pointerType:
+  "mouse"` y el foco tiene que ser `:focus-visible`; un botón deshabilitado se
+  detecta con `:disabled` en el ancla.
+- **`open` es el cierre controlado.** La página pasa `open={false}` mientras el
+  menú de Copy palette está abierto. Ese cierre olvida el interés, así que al
+  cerrar el menú la píldora no reaparece bajo el mismo puntero; hace falta un
+  hover nuevo. `open` también sirve para las stories de revisión.
+- **Solo ayuda visual.** La píldora es `aria-hidden` y no se enlaza con
+  `aria-describedby`: el nombre del botón ya lleva las mismas palabras y la
+  especificación pide que un lector de pantalla no las oiga dos veces. Por eso
+  se descartó `popover="hint"` + `interestfor` (exigiría dos polyfills y
+  expondría el texto en el árbol de accesibilidad).
+- **Posición con 8px en los cuatro lados.** Figma separa el de Undo 30px por
+  debajo y el de Dark preview 8px a la derecha; se normaliza a 8px, que es lo
+  que usa el diseño junto al botón. `side` acepta `top | bottom | left |
+  right`, por defecto `bottom`.
+- **Medida contra el `.fig` con `compare_image` (umbral 16):** **5.76 %**
+  (1.13 no-texto, 4.63 texto). El no-texto son las esquinas del aro; el texto
+  es antialias de glifos, con las cajas y las líneas en su sitio.
+- **10 stories:** `Default` (Undo + ⌘Z), `WithoutShortcut` (Dark preview),
+  `SideRight`, `HoverShows`, `StaysOpenWhileHovered`,
+  `FocusShowsAndEscapeDismisses`, `TouchIgnored`, `DisabledTrigger`,
+  `HiddenWhileMenuOpen` y `AllSides`.
+
+### 6.13 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -1013,10 +1071,10 @@ cosa**:
    (§6.4), `molecules/PaletteTypeButton` (§6.5), `molecules/CopyOption`
    (§6.6), `organisms/PaletteTypeMenu` (§6.7), `organisms/CopyPaletteMenu`
    (§6.8), `molecules/SwatchLock` (§6.9), `molecules/SwatchCopyHex` (§6.10),
-   `molecules/Swatch` (§6.11) y `lib/clipboard`. Siguiente: la barra de
-   cabecera (tabs con roving tabindex, undo/redo, toggles), el `Toast` de
-   página y `PalettePage`. El layout `Row Compact` del swatch (apaisado
-   móvil) queda para esa tanda.
+   `molecules/Swatch` (§6.11), `molecules/Tooltip` (§6.12) y `lib/clipboard`.
+   Siguiente: la barra de cabecera (tabs con roving tabindex, undo/redo,
+   toggles), el `Toast` de página y `PalettePage`. El layout `Row Compact` del
+   swatch (apaisado móvil) queda para esa tanda.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas

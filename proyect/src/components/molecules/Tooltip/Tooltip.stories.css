@@ -1,0 +1,22 @@
+/* Review board for the four placements. The room around each trigger is the
+   point: a tooltip is drawn outside its anchor, so a tight frame would hide
+   the thing being reviewed. */
+.tooltip-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 96px 128px;
+  padding: 72px;
+}
+
+/* The demo's stand-in menu: it only needs to be visible while open. */
+.tooltip-demo__menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--spacing-100));
+  inset-inline-end: 0;
+  padding: var(--spacing-100) var(--spacing-150);
+  border-radius: var(--corner-radius-12);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-body-sm);
+  white-space: nowrap;
+}
