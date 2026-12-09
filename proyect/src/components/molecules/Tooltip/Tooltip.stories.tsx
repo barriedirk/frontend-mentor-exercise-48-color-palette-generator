@@ -172,6 +172,29 @@ export const StaysOpenWhileHovered = meta.story({
 });
 
 /**
+ * A keyboard user who also passes the mouse over the button keeps the pill
+ * when the pointer leaves: the focus is still there. This is why the pointer
+ * and the focus are tracked apart.
+ */
+export const FocusOutlivesThePointer = meta.story({
+  args: { label: "Undo", shortcut: "⌘Z", children: undoButton },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Undo" });
+    const anchor = button.closest(".tooltip")!;
+
+    focusVisible(button);
+    await waitFor(() => expect(anchor).toHaveAttribute("data-open", "true"));
+
+    await userEvent.hover(button);
+    await userEvent.unhover(button);
+    await settle(300);
+
+    await expect(button).toHaveFocus();
+    await expect(anchor).toHaveAttribute("data-open", "true");
+  },
+});
+
+/**
  * Keyboard focus counts; Escape dismisses the pill without moving focus, and
  * it stays dismissed until focus leaves and comes back.
  */export const FocusShowsAndEscapeDismisses = meta.story({

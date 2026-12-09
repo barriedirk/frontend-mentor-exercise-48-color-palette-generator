@@ -69,6 +69,11 @@ function restDelay(element: HTMLElement) {
  * dismisses the pill without moving the pointer or the focus (WCAG 1.4.13)
  * and is swallowed so the page's open menu does not also close.
  *
+ * Pointer and keyboard focus are tracked apart. They are two reasons to show
+ * the same pill, and losing one must not hide it while the other still holds:
+ * with a single flag, passing the mouse over a keyboard-focused button and
+ * leaving would blink the tooltip off. Escape latches until both have gone.
+ *
  * Touch pointers and disabled triggers never open it. Focus only counts when
  * it is keyboard-visible (`:focus-visible`), so tapping a button on a phone
  * does not leave a pill behind.
@@ -83,7 +88,8 @@ export function Tooltip({
   ...rest
 }: TooltipProps) {
   const anchor = useRef<HTMLSpanElement>(null);
-  const [interest, setInterest] = useState(false);
+  const [pointerInside, setPointerInside] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [shown, setShown] = useState(false);
 
@@ -95,7 +101,8 @@ export function Tooltip({
     // Synchronising with a controlled input, not deriving it: the parent's
     // `false` is a fact this component cannot see while rendering.
     // oxlint-disable-next-line react/set-state-in-effect
-    setInterest(false);
+    setPointerInside(false);
+    setKeyboardFocus(false);
     setShown(false);
   }, [open]);
 
@@ -107,13 +114,14 @@ export function Tooltip({
     const element = anchor.current;
     if (!element) return;
 
-    const wants = interest && !dismissed;
+    const wants = (pointerInside || keyboardFocus) && !dismissed;
     const id = window.setTimeout(() => setShown(wants), restDelay(element));
 
     return () => window.clearTimeout(id);
-  }, [interest, dismissed, open]);
+  }, [pointerInside, keyboardFocus, dismissed, open]);
 
   const isOpen = open ?? shown;
+  const interest = pointerInside || keyboardFocus;
   const triggerDisabled = () =>
     Boolean(anchor.current?.querySelector(":disabled"));
 
@@ -127,22 +135,23 @@ export function Tooltip({
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse" || triggerDisabled()) return;
         setDismissed(false);
-        setInterest(true);
+        setPointerInside(true);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "mouse") return;
-        setDismissed(false);
-        setInterest(false);
+        setPointerInside(false);
+        // Escape must keep the pill hidden until the other input has gone too.
+        if (!keyboardFocus) setDismissed(false);
       }}
       onFocus={(event) => {
         if (!(event.target instanceof HTMLElement)) return;
         if (!event.target.matches(":focus-visible") || triggerDisabled()) return;
         setDismissed(false);
-        setInterest(true);
+        setKeyboardFocus(true);
       }}
       onBlur={() => {
-        setDismissed(false);
-        setInterest(false);
+        setKeyboardFocus(false);
+        if (!pointerInside) setDismissed(false);
       }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !(isOpen || interest)) return;

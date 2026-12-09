@@ -957,7 +957,7 @@ Decisiones:
 | Archivo | Qué hace |
 |---|---|
 | `molecules/Tooltip` | La píldora de ayuda: `label` + `shortcut` opcional; dueña del hover, el foco, Escape y del cierre controlado |
-| `molecules/Tooltip/Tooltip.stories.tsx` | 10 stories; abierto con/sin atajo, lado derecho, hover, hoverable, foco + Escape, touch, disabled, menú abierto y galería de lados |
+| `molecules/Tooltip/Tooltip.stories.tsx` | 11 stories; abierto con/sin atajo, lado derecho, hover, hoverable, foco + Escape, foco que sobrevive al puntero, touch, disabled, menú abierto y galería de lados |
 
 El `Tooltip` (`90:2742`) es un componente suelto, no un set: propiedades
 `Label`, `Shortcut` y `Has shortcut`. Mide 25 de alto, padding 4/12, gap 8,
@@ -979,6 +979,11 @@ Decisiones:
   `--motion-fast` (120 ms) leído del token; con reduced motion el retardo es 0
   porque el token no cambia. El fundido de 220 ms lo pone CSS. No hay
   desplazamiento: la guía de interacción solo lo pide para el toast.
+- **Puntero y foco se siguen por separado.** Son dos motivos para enseñar la
+  misma píldora y perder uno no debe ocultarla mientras el otro siga: con un
+  único flag, pasar el ratón por un botón enfocado con teclado y sacarlo
+  apagaba el tooltip aunque el foco permaneciera. Escape deja un pestillo que
+  solo se suelta cuando se han ido los dos. `FocusOutlivesThePointer` lo prueba.
 - **Hoverable (WCAG 1.4.13).** La píldora es descendiente del ancla, así que
   cruzar los 8px y entrar en ella cancela el cierre pendiente; además tiene
   `pointer-events: auto` mientras está abierta. La story
@@ -1005,8 +1010,9 @@ Decisiones:
 - **Medida contra el `.fig` con `compare_image` (umbral 16):** **5.76 %**
   (1.13 no-texto, 4.63 texto). El no-texto son las esquinas del aro; el texto
   es antialias de glifos, con las cajas y las líneas en su sitio.
-- **10 stories:** `Default` (Undo + ⌘Z), `WithoutShortcut` (Dark preview),
+- **11 stories:** `Default` (Undo + ⌘Z), `WithoutShortcut` (Dark preview),
   `SideRight`, `HoverShows`, `StaysOpenWhileHovered`,
+  `FocusOutlivesThePointer`,
   `FocusShowsAndEscapeDismisses`, `TouchIgnored`, `DisabledTrigger`,
   `HiddenWhileMenuOpen` y `AllSides`.
 
