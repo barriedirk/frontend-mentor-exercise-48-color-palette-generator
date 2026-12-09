@@ -269,6 +269,10 @@ Organiza todos los componentes dentro de `src/components/` respetando esta jerar
 2. **`molecules/` (Moléculas):**
    - Combinación funcional de 2 o más átomos (ej. un campo de búsqueda = `Input` + `Button`; un ítem de menú; una tarjeta de paleta de color).
    - Solo pueden importar desde `atoms/`.
+   - **Excepción documentada:** `molecules/Swatch` compone `SwatchLock` y
+     `SwatchCopyHex`, que son partes del mismo color y no significan nada
+     fuera de él. Es la única molécula que importa otras moléculas; el motivo
+     y las alternativas están en `PROGRESS.md` §6.11.
 
 3. **`organisms/` (Organismos):**
    - Secciones complejas de la interfaz formadas por moléculas y átomos (ej. `Navbar`, `Sidebar`, `FormularioRegistro`, `ColorPalettePicker`).

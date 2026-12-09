@@ -1,0 +1,185 @@
+/**
+ * Swatch — one colour, with its lock and hex code on top of it.
+ *
+ * The component is an inline-size container, so the same DOM takes the six
+ * shapes the design uses:
+ *
+ *   context   swatch width   arrangement
+ *   palette   < 320          a 259px column: code and labelled lock at the
+ *                            bottom, the code as the final anchor
+ *   palette   320–399        a row: code at the left, the 40px lock circle at
+ *                            the right (the phone's 351px row)
+ *   palette   ≥ 400          a row with the labelled lock (the tablet's 704px
+ *                            row)
+ *   preview   < 100          the compact lock alone, filling the tile
+ *   preview   100–179        the 40px lock circle, centred, no code
+ *   preview   ≥ 180          the small code and the 40px lock (the strip)
+ *
+ * The breakpoints are widths the design already uses (259/351/704 and
+ * 64/131/259), not new breakpoints: 320 separates the 259 column from the 351
+ * row, 400 gives the labelled pill its word, 100 and 180 separate the three
+ * Preview strips. Figma needs six `Layout` variants because its components
+ * cannot reflow; CSS can, so the component has no `layout` prop.
+ *
+ * The 2px edge is an inset shadow, not a border, exactly as on the lock: Figma
+ * draws its stroke inside the frame, and a border would add 2px to the padding.
+ * The padding lives on the body, not on the container, because a container
+ * query can only style the container's descendants.
+ */
+@layer components {
+  .swatch {
+    --_ink: var(--color-on-swatch-dark);
+
+    container: swatch / inline-size;
+    display: flex;
+    border-radius: var(--corner-radius-12);
+    background-color: var(--swatch-color);
+    color: var(--_ink);
+    box-shadow: inset 0 0 0 2px var(--color-swatch-edge);
+  }
+
+  .swatch[data-ink="light"] {
+    --_ink: var(--color-on-swatch-light);
+  }
+
+  .swatch__body {
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+    gap: var(--spacing-100);
+  }
+
+  /* ── Palette: column (259px, the desktop well) ───────────────────── */
+  /* The code is the bottom anchor; the lock sits above it. The lock's extra
+     8px puts its edge on the code's text edge, as the design's Lock slot does. */
+  .swatch[data-context="palette"] .swatch__body {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: var(--spacing-200) var(--spacing-200) var(--spacing-200)
+      var(--spacing-100);
+  }
+
+  .swatch[data-context="palette"] .swatch-lock {
+    margin-inline-start: var(--spacing-100);
+  }
+
+  /* ── Palette: row (351px and 704px) ─────────────────────────────── */
+  /* The 4px outer + 8px code padding makes the visible inset 12px, while the
+     lock keeps its own 12px. Space-between takes the rest. */
+  @container swatch (min-width: 320px) {
+    .swatch[data-context="palette"] .swatch__body {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-150) var(--spacing-150) var(--spacing-150)
+        var(--spacing-050);
+    }
+
+    /* The design puts the code at the left and the lock at the right. The DOM
+       keeps Lock first for the spec's tab order; `order` moves only the paint.
+       This is the deliberate exception documented on the component: the pair's
+       order carries no meaning, and a stable tab order across breakpoints is
+       better for keyboard users than one that moves with the layout. */
+    .swatch[data-context="palette"] .swatch-copy-hex {
+      order: -1;
+    }
+
+    .swatch[data-context="palette"] .swatch-lock {
+      margin-inline-start: 0;
+    }
+  }
+
+  /* The phone's 351px row: the word collapses so the code gets the room. The
+     label stays in the accessibility tree, so the name remains "Lock #EEE8DF";
+     only its paint is clipped. */
+  @container swatch (min-width: 320px) and (max-width: 399px) {
+    .swatch[data-context="palette"] .swatch-lock[data-size="labelled"] {
+      inline-size: 40px;
+      min-inline-size: 40px;
+      padding-inline: 0;
+    }
+
+    .swatch[data-context="palette"]
+      .swatch-lock[data-size="labelled"]
+      .swatch-lock__label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* ── Preview: compact tile (64 × 56) ────────────────────────────── */
+  .swatch[data-context="preview"] .swatch__body {
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* The strip-icon and strip-compact states are the lock alone: the colour is
+     still in the button's name, so the code is not a second, hidden tab stop. */
+  .swatch[data-context="preview"] .swatch-copy-hex {
+    display: none;
+  }
+
+  /* The 131px tablet strip: enough for the lock circle, not for the code. */
+  @container swatch (min-width: 100px) {
+    .swatch[data-context="preview"] .swatch__body {
+      padding: var(--spacing-150);
+    }
+
+    /* The compact lock is the whole tile; at this width it becomes the same
+       40px circle as the icon lock, so one control serves both states. The dot
+       is the circle, which keeps the locked fill and the hover wash identical. */
+    .swatch[data-context="preview"] .swatch-lock[data-size="compact"] {
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: var(--corner-radius-full);
+      box-shadow: inset 0 0 0 2px var(--_ink);
+    }
+
+    .swatch[data-context="preview"]
+      .swatch-lock[data-size="compact"]
+      .swatch-lock__dot {
+      inline-size: 40px;
+      block-size: 40px;
+    }
+
+    /* The compact ring follows the 12px tile; at 40px it must follow the
+       circle instead, which the button's own radius already says. */
+    .swatch[data-context="preview"] .swatch-lock[data-size="compact"]::after {
+      border-radius: inherit;
+    }
+  }
+
+  /* The 259px desktop strip: the small code and the lock share the row. The
+     code is painted first, as in the design, while the DOM keeps Lock first
+     for the spec's tab order; `order` moves paint, not focus. */
+  @container swatch (min-width: 180px) {
+    .swatch[data-context="preview"] .swatch__body {
+      justify-content: space-between;
+      padding: var(--spacing-100);
+    }
+
+    .swatch[data-context="preview"] .swatch-copy-hex {
+      display: inline-flex;
+      order: -1;
+    }
+  }
+
+  /* ── Forced colours ──────────────────────────────────────────────── */
+  /* Inset shadows are ignored here, so the colour block needs a drawn edge.
+     The controls keep their own outlines; this is only the tile. */
+  @media (forced-colors: active) {
+    .swatch {
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+  }
+}

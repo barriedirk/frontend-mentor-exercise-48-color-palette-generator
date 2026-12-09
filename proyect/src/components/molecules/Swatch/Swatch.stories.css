@@ -1,0 +1,63 @@
+/* Demo frames: the swatch is an inline-size container, so each story gives it
+   the width the design uses. The grid stretches the swatch to the frame's
+   block size, the way the palette and the Preview strip do. */
+.swatch-demo {
+  display: grid;
+}
+
+.swatch-demo--column {
+  inline-size: 259px;
+  block-size: 679px;
+}
+
+.swatch-demo--column-gallery {
+  inline-size: 259px;
+  block-size: 420px;
+}
+
+.swatch-demo--row {
+  inline-size: 351px;
+  block-size: 113.6px;
+}
+
+.swatch-demo--row-labelled {
+  inline-size: 704px;
+  block-size: 147.8px;
+}
+
+.swatch-demo--strip {
+  inline-size: 259px;
+  block-size: 64px;
+}
+
+.swatch-demo--strip-icon {
+  inline-size: 131.2px;
+  block-size: 64px;
+}
+
+.swatch-demo--strip-compact {
+  inline-size: 64px;
+  block-size: 56px;
+}
+
+/* The gallery is a review board, not a design size: a column, a row and the
+   three Preview strips. */
+.swatch-gallery {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-300);
+  padding: var(--spacing-300);
+  background-color: var(--color-background);
+}
+
+.swatch-gallery__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+}
+
+.swatch-gallery__line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-200);
+}

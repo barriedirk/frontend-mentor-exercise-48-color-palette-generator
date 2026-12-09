@@ -81,6 +81,7 @@ proyect/
 │   │   ├── molecules/CopyOption/                    # fila del menú de copiar (formato + preview)
 │   │   ├── molecules/SwatchLock/                    # toggle de un color (4 tamaños)
 │   │   ├── molecules/SwatchCopyHex/                 # hex + icono de copiar (1 control)
+│   │   ├── molecules/Swatch/                        # un color: lock + hex, 6 layouts CSS
 │   │   ├── organisms/PaletteTypePicker/             # fieldset de los 5 modos
 │   │   ├── organisms/PaletteTypeMenu/               # trigger + popover (column / landscape)
 │   │   ├── organisms/CopyPaletteMenu/               # trigger + popover (menu / sheet / landscape)
@@ -877,7 +878,81 @@ Decisiones:
 - **8 stories:** default, copied, light, small, strip sin icono, foco, acción
   controlada y galería de los dos inks.
 
-### 6.11 Stories
+### 6.11 `Swatch` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/Swatch` | Un color con su lock y su hex encima; seis composiciones por container query |
+| `molecules/Swatch/Swatch.stories.tsx` | 12 stories; los seis layouts, dos inks, locked, copied, acciones, orden de tab y galería |
+
+El set `Swatch` (`6:379`) tiene seis variantes `Layout`: `Column`, `Row`,
+`Row Compact`, `Strip`, `Strip Icon` y `Strip Compact`. El componente no tiene
+prop `layout`: es un container de inline-size y el mismo DOM se recompone a los
+anchos que el diseño ya usa en la página.
+
+| Contexto | Ancho del swatch | Composición |
+|---|---|---|
+| `palette` | < 320 | columna de 259: hex abajo, lock `labelled` encima |
+| `palette` | 320–399 | fila de 351: hex a la izquierda, lock `labelled` colapsado a 40 |
+| `palette` | ≥ 400 | fila de 704: hex a la izquierda, lock `labelled` con palabra |
+| `preview` | < 100 | tile de 64 × 56: solo el lock `compact`, que llena el tile |
+| `preview` | 100–179 | strip de 131: solo el lock, como círculo de 40 |
+| `preview` | ≥ 180 | strip de 259: hex `small` sin icono + lock de 40 |
+
+Los cortes (320, 400, 100, 180) separan justo las medidas del diseño
+(259/351/704 y 64/131/259). El estado `Row Compact` (451 × 51, lock de 32 y
+`Copy hex` de 32 de alto) queda pendiente: `SwatchCopyHex` no tiene un tamaño
+de 32 y en apaisado la fila vive de un media query de viewport, no del ancho
+del contenedor. Se añadirá con la barra de cabecera o al montar `PalettePage`.
+
+Decisiones:
+
+- **La molécula compone moléculas, con excepción documentada.** `SwatchLock` y
+  `SwatchCopyHex` solo tienen sentido dentro de un color; subir la composición
+  a un organismo metería la rejilla de la paleta en la página. La excepción
+  está anotada en `AGENTS.md` y aquí, y es la única del proyecto.
+- **El layout es CSS, no una prop.** Figma necesita seis variantes porque un
+  componente no reflowa; con `container: swatch / inline-size` el mismo DOM
+  pasa de columna a fila y a los tres strips. Las reglas de layout van en el
+  `__body`, no en el contenedor: un container query solo puede estilizar
+  descendientes.
+- **Orden de tab fijo: lock → hex.** Es el orden de la especificación de
+  interacción y se mantiene en todos los cortes. En filas y en el strip el hex
+  se pinta a la izquierda con `order: -1`, de modo que el orden visual del
+  diseño no cambia el orden de foco. Es una excepción deliberada a "no
+  reordenar contenido focusable": el par no tiene un orden semántico y un tab
+  estable entre breakpoints es mejor para teclado. La alternativa,
+  `reading-flow`, no está lo bastante soportada.
+- **El lock `labelled` se colapsa, el `compact` se expande.** En la fila de
+  351 el lock conserva su tamaño `labelled` (y su nombre "Lock #EEE8DF") pero
+  la palabra se recorta con `clip-path` en vez de `display: none`, así que
+  sigue en el árbol de accesibilidad. En el strip de 131 el `compact` pasa de
+  llenar el tile a un círculo de 40 con el mismo relleno y hover, y en el tile
+  de 64 vuelve a llenarlo con el dot de 32.
+- **El hex no es un segundo tab stop en los strips estrechos.** Por debajo de
+  180 se oculta con `display: none`, fuera del árbol, porque el lock ya lleva
+  el color en su nombre. Dejar el botón de copiar escondido pero focusable
+  habría creado un tab stop invisible.
+- **El borde de 2px es una sombra interior.** Figma dibuja el stroke dentro
+  del frame; un `border` sumaría 2px al contenido. En forced-colors la sombra
+  desaparece, así que el tile recibe un `outline` interior de `CanvasText`.
+- **Padding por estado.** Columna 16/16/16/8 (el 8 de la izquierda alinea el
+  hex con el texto del diseño); fila 12/12/12/4 (4 + los 8 del hex dan 12
+  visibles); strip 8; strip-icon 12; tile 0. El lock de la columna lleva 8px
+  extra para que su borde caiga en el borde del texto del hex.
+- **Medidas contra el `.fig` con `compare_image` (umbral 16):** columna
+  **1.16 %** (0.72 no-texto), fila 351 **1.90 %** (0.47), fila 704 **1.47 %**
+  (0.79), strip **3.36 %** (0.78), strip-icon **1.42 %** (1.42, todo el aro
+  del lock) y strip-compact **0.86 %** (0.86). El total del strip es casi todo
+  glifo del código 22/700; cajas, orden, lock y bordes caen donde el diseño.
+  El primer intento dio 12.7 % en el strip porque el hex quedaba a la derecha:
+  faltaba el `order: -1` de la fila de Preview.
+- **12 stories:** columna, fila, fila con palabra, ink claro, los tres strips,
+  copiado, acciones, orden de tab, toggle controlado y galería. Las medidas se
+  afirman con `boundingBox` (259 × 679, 351 × 113.6, 704 × 147.8) y el orden de
+  foco con `userEvent.tab()`.
+
+### 6.12 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -937,10 +1012,11 @@ cosa**:
    (§6.2), `atoms/Button` (§6.3), `molecules/Logo` (§6.1), todo `Palette type`
    (§6.4), `molecules/PaletteTypeButton` (§6.5), `molecules/CopyOption`
    (§6.6), `organisms/PaletteTypeMenu` (§6.7), `organisms/CopyPaletteMenu`
-   (§6.8), `molecules/SwatchLock` (§6.9), `molecules/SwatchCopyHex` (§6.10) y
-   `lib/clipboard`. Siguiente: la molécula `Swatch` (columna/fila/strip
-   compacto, con hex, lock y el cableado de copia), la barra de cabecera (tabs
-   con roving tabindex, undo/redo, toggles) y el `Toast` de página.
+   (§6.8), `molecules/SwatchLock` (§6.9), `molecules/SwatchCopyHex` (§6.10),
+   `molecules/Swatch` (§6.11) y `lib/clipboard`. Siguiente: la barra de
+   cabecera (tabs con roving tabindex, undo/redo, toggles), el `Toast` de
+   página y `PalettePage`. El layout `Row Compact` del swatch (apaisado
+   móvil) queda para esa tanda.
 8. ~~Export: confirmar `vite-plugin-svgr` o un sprite.~~ Resuelto: SVGR (§6.2).
 
 ## 10. Notas y decisiones abiertas
