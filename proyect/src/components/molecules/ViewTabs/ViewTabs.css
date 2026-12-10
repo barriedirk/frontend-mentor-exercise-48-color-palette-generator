@@ -1,0 +1,11 @@
+/**
+ * The two tabs sit in one row with a small gap. The selected tab is the only
+ * one in the tab order; arrows do the rest.
+ */
+@layer components {
+  .view-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-050);
+  }
+}

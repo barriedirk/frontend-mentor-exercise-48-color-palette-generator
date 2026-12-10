@@ -1,0 +1,150 @@
+/**
+ * Header — brand, view switcher, history and copy.
+ *
+ * The layout responds to the header's own inline size, not the viewport, so a
+ * story can pin any of the design widths (351 / 643 / 704 / 1344) and get the
+ * matching shape.
+ *
+ * Shapes:
+ *   < 600   two rows: brand + actions, then tabs full width (phone portrait)
+ *   600-703 one row, compact tabs, no dots (phone landscape)
+ *   >= 704  one row, regular tabs, dots visible (tablet)
+ *   >= 900  desktop logo size
+ *
+ * The Dark preview toggle hangs to the right of the centred tab cluster on
+ * single-row layouts, so the tabs do not shift when Preview is active. On the
+ * stacked layout the toggle moves into the first row (between brand and
+ * actions) while the tabs take the second row.
+ */
+@layer components {
+  .header {
+    container: header / inline-size;
+    color: var(--color-text);
+  }
+
+  .header__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-150) var(--spacing-100);
+  }
+
+  .header__brand {
+    order: 1;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .header__dark-preview {
+    order: 2;
+  }
+
+  .header__actions {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-100);
+  }
+
+  /* Stacked: the view wrapper disappears so its children can be ordered as
+     direct flex items — the toggle joins row 1 and the tabs take row 2. */
+  .header__view {
+    display: contents;
+  }
+
+  .header__view .view-tabs {
+    order: 4;
+    inline-size: 100%;
+  }
+
+  .header__view .view-tabs > .button {
+    flex: 1;
+  }
+
+  /* Logo scales with the header, not the viewport. */
+  .header__logo {
+    --logo-wordmark-height: 29px;
+    --logo-dot-size: 10px;
+    --logo-dot-gap: 3px;
+  }
+
+  .header__logo .logo__dots {
+    display: none;
+  }
+
+  /* Compact tabs for narrow headers. */
+  .header .button[data-variant="tab"] {
+    padding-inline: var(--spacing-150);
+  }
+
+  @container header (min-width: 600px) {
+    .header__layout {
+      flex-wrap: nowrap;
+      gap: var(--spacing-150);
+    }
+
+    .header__brand,
+    .header__actions {
+      flex: 1 1 0;
+    }
+
+    .header__brand {
+      order: 0;
+    }
+
+    .header__view {
+      order: 0;
+      display: inline-flex;
+      position: relative;
+      align-items: center;
+      flex: none;
+      gap: var(--spacing-100);
+    }
+
+    .header__actions {
+      order: 0;
+      justify-content: flex-end;
+    }
+
+    /* Hang the toggle to the right of the centred tabs without shifting them. */
+    .header__dark-preview {
+      position: absolute;
+      inset-inline-start: calc(100% + var(--spacing-100));
+      order: 0;
+    }
+
+    .header__view .view-tabs {
+      inline-size: auto;
+    }
+
+    .header__view .view-tabs > .button {
+      flex: 0 0 auto;
+    }
+
+    .header__logo {
+      --logo-wordmark-height: 31px;
+      --logo-dot-size: 13.3333px;
+      --logo-dot-gap: 4px;
+    }
+  }
+
+  @container header (min-width: 704px) {
+    .header__layout {
+      gap: var(--spacing-300);
+    }
+
+    .header__logo .logo__dots {
+      display: inline-flex;
+    }
+
+    .header .button[data-variant="tab"] {
+      padding-inline: var(--spacing-200);
+    }
+  }
+
+  @container header (min-width: 900px) {
+    .header__logo {
+      --logo-wordmark-height: 34px;
+    }
+  }
+}

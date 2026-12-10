@@ -4,6 +4,7 @@ import { copyText } from "../../../lib/clipboard";
 import { Button } from "../../atoms/Button/Button";
 import { Icon } from "../../atoms/Icon/Icon";
 import { CopyOption } from "../../molecules/CopyOption/CopyOption";
+import { Tooltip } from "../../molecules/Tooltip/Tooltip";
 import "./CopyPaletteMenu.css";
 
 /** The three clipboard payloads the design offers. */
@@ -23,6 +24,13 @@ export interface CopyPaletteOption {
   payload: string;
 }
 
+/** Tooltip content for the icon-only trigger. */
+export interface CopyPaletteMenuTooltip {
+  label: string;
+  shortcut?: string;
+  side?: "bottom" | "top" | "left" | "right";
+}
+
 /**
  * The three shapes of the `Copy palette menu` component set:
  *
@@ -33,19 +41,20 @@ export interface CopyPaletteOption {
 export type CopyPaletteMenuLayout = "menu" | "sheet" | "landscape";
 
 export interface CopyPaletteMenuProps {
-  /** The three formats, in the order the design lists them. */
   options: readonly CopyPaletteOption[];
   layout?: CopyPaletteMenuLayout;
+  /** Visual tooltip for the icon-only trigger. Ignored when `layout` is `menu`. */
+  triggerTooltip?: CopyPaletteMenuTooltip;
   /**
-   * Writes one payload and resolves `true` only when it landed. Defaults to
-   * the Clipboard API; a preview can pass a stub without touching the real
-   * clipboard.
+   * The clipboard writer. Defaults to `copyText` in `lib/clipboard`. The page
+   * replaces it when it needs to build the payload at the moment of the copy
+   * (for example, a link that tracks the current palette).
    */
   copy?: (text: string) => Promise<boolean>;
   /**
-   * The page's toast follows this: it builds "Copied as CSS variables" or the
-   * failure message from the option and the result, so the menu never claims
-   * a copy the clipboard refused.
+   * Called after the clipboard answer, with the option and whether it worked.
+   * The menu handles its own tick; the page uses this for the toast and for
+   * announcing the result in a live region.
    */
   onCopyResult?: (option: CopyPaletteOption, ok: boolean) => void;
 }
@@ -70,6 +79,7 @@ const CLOSE_DELAY = 600;
 export function CopyPaletteMenu({
   options,
   layout = "sheet",
+  triggerTooltip,
   copy = copyText,
   onCopyResult,
 }: CopyPaletteMenuProps) {
@@ -195,24 +205,39 @@ export function CopyPaletteMenu({
   // triggers are the 40px icon, named by `aria-label`.
   const labelled = layout === "menu";
 
+  const trigger = (
+    <Button
+      id={triggerId}
+      className="copy-palette-menu__trigger"
+      variant="ghost"
+      icon={<Icon name="copy-all" />}
+      aria-label={labelled ? undefined : "Copy palette"}
+      aria-expanded={open}
+      aria-controls={menuId}
+      popoverTarget={menuId}
+    >
+      {labelled ? "Copy palette" : null}
+    </Button>
+  );
+
   return (
     <div
       className="copy-palette-menu"
       data-layout={layout}
       style={{ "--copy-palette-menu-anchor": anchorName } as CSSProperties}
     >
-      <Button
-        id={triggerId}
-        className="copy-palette-menu__trigger"
-        variant="ghost"
-        icon={<Icon name="copy-all" />}
-        aria-label={labelled ? undefined : "Copy palette"}
-        aria-expanded={open}
-        aria-controls={menuId}
-        popoverTarget={menuId}
-      >
-        {labelled ? "Copy palette" : null}
-      </Button>
+      {!labelled && triggerTooltip ? (
+        <Tooltip
+          label={triggerTooltip.label}
+          shortcut={triggerTooltip.shortcut}
+          side={triggerTooltip.side}
+          open={open ? false : undefined}
+        >
+          {trigger}
+        </Tooltip>
+      ) : (
+        trigger
+      )}
 
       <div
         id={menuId}

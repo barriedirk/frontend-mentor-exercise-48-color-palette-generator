@@ -1,0 +1,7 @@
+@layer components {
+  .history-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-050);
+  }
+}

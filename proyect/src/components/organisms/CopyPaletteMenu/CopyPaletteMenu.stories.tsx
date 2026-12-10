@@ -220,6 +220,21 @@ export const CopyFails = meta.story({
  * The keyboard path: opening moves focus to the first option, and Tab walks
  * the three rows.
  */
+/** Icon-only triggers can show a tooltip, but it stays hidden while the menu is open. */
+export const IconTriggerTooltip = meta.story({
+  args: { layout: "sheet", triggerTooltip: { label: "Copy palette" } },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Copy palette" });
+    const anchor = trigger.closest(".tooltip")!;
+    await userEvent.hover(trigger);
+    await waitFor(() => expect(anchor).toHaveAttribute("data-open", "true"));
+
+    await userEvent.click(trigger);
+    await canvas.findByRole("group", { name: GROUP_NAME });
+    await expect(anchor).not.toHaveAttribute("data-open");
+  },
+});
+
 export const Keyboard = meta.story({
   args: { layout: "sheet" },
   play: async ({ canvas, userEvent }) => {

@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import "./Button.css";
 
@@ -42,15 +43,18 @@ function isOn(value: boolean | "true" | "false" | "mixed" | undefined) {
   return value === true || value === "true";
 }
 
-export function Button({
-  variant = "ghost",
-  size = "md",
-  icon,
-  shortcut,
-  className,
-  children,
-  ...rest
-}: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = "ghost",
+    size = "md",
+    icon,
+    shortcut,
+    className,
+    children,
+    ...rest
+  },
+  ref,
+) {
   /**
    * The "on" skin follows the semantics instead of a second prop: a toggle is
    * on when `aria-pressed` says so, a tab when `aria-selected` does and a
@@ -65,6 +69,7 @@ export function Button({
 
   return (
     <button
+      ref={ref}
       type="button"
       {...rest}
       aria-keyshortcuts={rest["aria-keyshortcuts"] ?? shortcut}
@@ -89,4 +94,4 @@ export function Button({
       )}
     </button>
   );
-}
+});
