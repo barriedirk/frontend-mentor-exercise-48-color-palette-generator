@@ -1,0 +1,514 @@
+/**
+ * Sample page ("Fellside") — a static picture of a page painted with the
+ * current palette roles. It is not interactive; the whole surface is one image
+ * for assistive tech (see the component).
+ *
+ * Layout responds to the component's own width (container query) so stories can
+ * pin the four Figma widths (351 / 451 / 704 / 1344).
+ *
+ * Shapes:
+ *   < 400   mobile portrait: hero image first, stacked cards, nav CTA only
+ *   400-559 mobile landscape: hero text first, stacked cards
+ *   560-979 tablet: two-column hero, three cards, full nav
+ *   >= 980  desktop: wider type/padding, four-column footer
+ */
+@layer components {
+  .sample-page {
+    --_pad-x: 20px;
+    --_ink: var(--sample-text);
+    --_paper: var(--sample-page);
+    --_card: var(--sample-cards);
+    --_action: var(--sample-buttons);
+    --_footer: var(--sample-footer);
+    --_on-action: var(--sample-page);
+    --_on-footer: var(--sample-page);
+
+    container: sample-page / inline-size;
+    display: block;
+    min-inline-size: 0;
+    color: var(--_ink);
+    background: var(--_paper);
+    font-family: "Funnel Sans", system-ui, sans-serif;
+  }
+
+  .sample-page__surface {
+    background: var(--_paper);
+  }
+
+  /* ---- shared primitives ---- */
+  .sample-page__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  .sample-page__mark {
+    display: inline-flex;
+    inline-size: 24px;
+    block-size: 24px;
+    flex: none;
+  }
+
+  .sample-page__mark > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .sample-page__wordmark {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .sample-page__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 48px;
+    padding-inline: 20px;
+    border-radius: 9999px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.55;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  .sample-page__pill--nav {
+    block-size: 36px;
+    padding-inline: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .sample-page__pill--solid {
+    background: var(--_action);
+    color: var(--_on-action);
+  }
+
+  .sample-page__pill--outline {
+    color: var(--_ink);
+    box-shadow: inset 0 0 0 2px var(--_ink);
+    background: transparent;
+  }
+
+  .sample-page__pill--inverse {
+    background: var(--_on-footer);
+    color: var(--sample-text);
+    padding-inline: 24px;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  /* ---- nav ---- */
+  .sample-page__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 16px var(--_pad-x);
+  }
+
+  .sample-page__nav-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .sample-page__links {
+    display: none;
+    align-items: center;
+    gap: 24px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  /* ---- hero ---- */
+  .sample-page__hero {
+    display: grid;
+    gap: 24px;
+    padding: 16px var(--_pad-x) 40px;
+    align-items: center;
+  }
+
+  .sample-page__hero-art {
+    order: -1;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 311 / 160;
+  }
+
+  .sample-page__hero-art > svg,
+  .sample-page__card-art > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .sample-page__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-inline-size: 0;
+  }
+
+  .sample-page__eyebrow {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0;
+    max-inline-size: 12ch;
+  }
+
+  .sample-page__lede {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.55;
+    max-inline-size: 34ch;
+  }
+
+  .sample-page__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  /* ---- walks ---- */
+  .sample-page__walks {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0 var(--_pad-x) 40px;
+  }
+
+  .sample-page__walks-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sample-page__walks-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .sample-page__walks-all {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+  .sample-page__cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  .sample-page__card {
+    background: var(--_card);
+    border-radius: 20px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  .sample-page__card-art {
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 2 / 1;
+  }
+
+  .sample-page__card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 12px 12px;
+  }
+
+  .sample-page__card-name {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .sample-page__card-meta {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .sample-page__tag {
+    margin: 0;
+  }
+
+  .sample-page__tag > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: var(--_paper);
+    color: var(--_ink);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* ---- footer ---- */
+  .sample-page__footer {
+    background: var(--_footer);
+    color: var(--_on-footer);
+    padding: 40px var(--_pad-x) 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .sample-page__footer-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .sample-page__footer-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    max-inline-size: 11ch;
+  }
+
+  .sample-page__footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding-block-start: 32px;
+    border-block-start: 2px solid color-mix(in srgb, var(--_on-footer) 25%, transparent);
+  }
+
+  .sample-page__footer-brand {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sample-page__footer-note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    max-inline-size: 22ch;
+  }
+
+  .sample-page__footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .sample-page__footer-col p {
+    margin: 0;
+  }
+
+  .sample-page__footer-head {
+    font-weight: 700;
+  }
+
+  .sample-page__legal {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* ---- 400-559: landscape mobile (text first) ---- */
+  @container sample-page (min-width: 400px) {
+    .sample-page__hero-art {
+      order: 0;
+    }
+
+    .sample-page__eyebrow {
+      font-size: 32px;
+      max-inline-size: 14ch;
+    }
+
+    .sample-page__lede {
+      max-inline-size: 36ch;
+    }
+
+    .sample-page__walks-title {
+      font-size: 27px;
+    }
+
+    .sample-page__footer-title {
+      font-size: 27px;
+      max-inline-size: 12ch;
+    }
+  }
+
+  /* ---- 560-979: tablet ---- */
+  @container sample-page (min-width: 560px) {
+    .sample-page {
+      --_pad-x: 32px;
+    }
+
+    .sample-page__nav {
+      padding-block: 20px;
+    }
+
+    .sample-page__links {
+      display: inline-flex;
+    }
+
+    .sample-page__hero {
+      grid-template-columns: minmax(0, 304px) minmax(0, 1fr);
+      gap: 32px;
+      padding: 80px var(--_pad-x) 40px;
+    }
+
+    .sample-page__hero-art {
+      order: 0;
+      aspect-ratio: 2 / 1;
+    }
+
+    .sample-page__intro {
+      gap: 24px;
+    }
+
+    .sample-page__eyebrow {
+      font-size: 32px;
+      line-height: 1.05;
+      max-inline-size: 15ch;
+    }
+
+    .sample-page__lede {
+      font-size: 19px;
+      line-height: 1.5;
+      max-inline-size: 28ch;
+    }
+
+    .sample-page__walks {
+      gap: 32px;
+      padding-block-start: 40px;
+      padding-block-end: 64px;
+    }
+
+    .sample-page__walks-heading {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+
+    .sample-page__walks-title {
+      font-size: 27px;
+    }
+
+    .sample-page__cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .sample-page__card-body {
+      flex: 1;
+    }
+
+    .sample-page__footer {
+      padding: 48px var(--_pad-x) 24px;
+    }
+
+    .sample-page__footer-cta {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sample-page__footer-links {
+      grid-template-columns: minmax(0, 142px) repeat(3, minmax(0, 1fr));
+    }
+
+    .sample-page__footer-brand {
+      grid-column: auto;
+    }
+  }
+
+  /* ---- >= 980: desktop ---- */
+  @container sample-page (min-width: 980px) {
+    .sample-page {
+      --_pad-x: 48px;
+    }
+
+    .sample-page__nav {
+      padding-block: 12px;
+    }
+
+    .sample-page__hero {
+      grid-template-columns: minmax(0, 432px) minmax(0, 1fr);
+      gap: 64px;
+      padding-block-start: 40px;
+      padding-block-end: 48px;
+    }
+
+    .sample-page__hero-art {
+      aspect-ratio: 752 / 269;
+    }
+
+    .sample-page__eyebrow {
+      font-size: 42px;
+      max-inline-size: 13ch;
+    }
+
+    .sample-page__lede {
+      max-inline-size: 30ch;
+    }
+
+    .sample-page__pill {
+      padding-inline: 24px;
+      font-size: 19px;
+      line-height: 1.5;
+    }
+
+    .sample-page__pill--nav {
+      padding-inline: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .sample-page__walks {
+      gap: 16px;
+    }
+
+    .sample-page__walks-title {
+      font-size: 32px;
+    }
+
+    .sample-page__cards {
+      gap: 16px;
+    }
+
+    .sample-page__footer-title {
+      font-size: 32px;
+      max-inline-size: 12ch;
+    }
+
+    .sample-page__footer-links {
+      grid-template-columns: minmax(0, 294px) repeat(3, minmax(0, 1fr));
+    }
+  }
+}
