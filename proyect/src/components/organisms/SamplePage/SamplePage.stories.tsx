@@ -12,6 +12,7 @@ const meta = preview.meta({
   tags: ["ai-generated"],
   parameters: { layout: "fullscreen" },
   argTypes: {
+    palette: { control: false },
     roles: { control: false },
   },
 });
@@ -22,18 +23,18 @@ function Frame({ width, children }: { width: number; children: ReactNode }) {
 
 /** Desktop (1344) — default palette, light roles. */
 export const Desktop = meta.story({
-  render: () => (
-    <Frame width={1344}>
-      <SamplePage roles={rolesFor(DEFAULT)} />
-    </Frame>
-  ),
-  play: async ({ canvas }) => {
-    const img = canvas.getByRole("img");
-    await expect(img).toHaveAttribute(
-      "aria-label",
-      samplePageLabel(rolesFor(DEFAULT)),
+  render: () => {
+    const roles = rolesFor(DEFAULT);
+    return (
+      <Frame width={1344}>
+        <SamplePage palette={DEFAULT} roles={roles} />
+      </Frame>
     );
-    // The sample page is a picture: nothing inside should be tabbable.
+  },
+  play: async ({ canvas }) => {
+    const roles = rolesFor(DEFAULT);
+    const img = canvas.getByRole("img");
+    await expect(img).toHaveAttribute("aria-label", samplePageLabel(roles));
     const focusable = img.querySelectorAll(
       'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
     );
@@ -43,11 +44,14 @@ export const Desktop = meta.story({
 
 /** Desktop with dark-preview role inversion (page/text swap). */
 export const DesktopDark = meta.story({
-  render: () => (
-    <Frame width={1344}>
-      <SamplePage roles={rolesFor(DEFAULT, true)} dark />
-    </Frame>
-  ),
+  render: () => {
+    const roles = rolesFor(DEFAULT, true);
+    return (
+      <Frame width={1344}>
+        <SamplePage palette={DEFAULT} roles={roles} dark />
+      </Frame>
+    );
+  },
   play: async ({ canvas }) => {
     const img = canvas.getByRole("img");
     await expect(img.getAttribute("aria-label")).toContain("set dark");
@@ -58,7 +62,7 @@ export const DesktopDark = meta.story({
 export const Tablet = meta.story({
   render: () => (
     <Frame width={704}>
-      <SamplePage roles={rolesFor(DEFAULT)} />
+      <SamplePage palette={DEFAULT} roles={rolesFor(DEFAULT)} />
     </Frame>
   ),
 });
@@ -67,7 +71,7 @@ export const Tablet = meta.story({
 export const MobileLandscape = meta.story({
   render: () => (
     <Frame width={451}>
-      <SamplePage roles={rolesFor(DEFAULT)} />
+      <SamplePage palette={DEFAULT} roles={rolesFor(DEFAULT)} />
     </Frame>
   ),
 });
@@ -76,7 +80,7 @@ export const MobileLandscape = meta.story({
 export const MobilePortrait = meta.story({
   render: () => (
     <Frame width={351}>
-      <SamplePage roles={rolesFor(DEFAULT)} />
+      <SamplePage palette={DEFAULT} roles={rolesFor(DEFAULT)} />
     </Frame>
   ),
 });
@@ -85,7 +89,7 @@ export const MobilePortrait = meta.story({
 export const HardPalette = meta.story({
   render: () => (
     <Frame width={1344}>
-      <SamplePage roles={rolesFor(HARD)} />
+      <SamplePage palette={HARD} roles={rolesFor(HARD)} />
     </Frame>
   ),
 });

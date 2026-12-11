@@ -86,7 +86,7 @@
 
   .sample-page__pill--solid {
     background: var(--_action);
-    color: var(--_on-action);
+    color: var(--sample-on-buttons, var(--_on-action));
   }
 
   .sample-page__pill--outline {
@@ -97,7 +97,7 @@
 
   .sample-page__pill--inverse {
     background: var(--_on-footer);
-    color: var(--sample-text);
+    color: var(--sample-on-footer, var(--sample-text));
     padding-inline: 24px;
     font-size: 19px;
     line-height: 1.5;

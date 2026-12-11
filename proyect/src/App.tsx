@@ -1,5 +1,10 @@
-import { TokensPreview } from "./dev/TokensPreview";
+import { AppProvider } from "./state/AppContext";
+import { AppPage } from "./components/pages/AppPage/AppPage";
 
 export default function App() {
-  return <TokensPreview />;
+  return (
+    <AppProvider>
+      <AppPage />
+    </AppProvider>
+  );
 }

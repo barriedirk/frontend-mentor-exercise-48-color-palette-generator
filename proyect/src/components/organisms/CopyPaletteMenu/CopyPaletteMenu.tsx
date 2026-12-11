@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { copyText } from "../../../lib/clipboard";
 import { Button } from "../../atoms/Button/Button";
 import { Icon } from "../../atoms/Icon/Icon";
@@ -40,11 +40,22 @@ export interface CopyPaletteMenuTooltip {
  */
 export type CopyPaletteMenuLayout = "menu" | "sheet" | "landscape";
 
+export interface CopyPaletteMenuActionContext {
+  close: () => void;
+  /** Show a transient confirmation message in the menu feedback region. */
+  announce: (message: string) => void;
+}
+
 export interface CopyPaletteMenuProps {
   options: readonly CopyPaletteOption[];
   layout?: CopyPaletteMenuLayout;
   /** Visual tooltip for the icon-only trigger. Ignored when `layout` is `menu`. */
   triggerTooltip?: CopyPaletteMenuTooltip;
+  /**
+   * Extra rows rendered after the copy options (e.g. export/import). They
+   * receive helpers to close the menu or announce a result.
+   */
+  actions?: (context: CopyPaletteMenuActionContext) => ReactNode;
   /**
    * The clipboard writer. Defaults to `copyText` in `lib/clipboard`. The page
    * replaces it when it needs to build the payload at the moment of the copy
@@ -80,6 +91,7 @@ export function CopyPaletteMenu({
   options,
   layout = "sheet",
   triggerTooltip,
+  actions,
   copy = copyText,
   onCopyResult,
 }: CopyPaletteMenuProps) {
@@ -92,6 +104,7 @@ export function CopyPaletteMenu({
 
   const [open, setOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<CopyPaletteOptionId | null>(null);
+  const [announcement, setAnnouncement] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const copying = useRef(false);
@@ -101,6 +114,11 @@ export function CopyPaletteMenu({
       window.clearTimeout(closeTimer.current);
       closeTimer.current = undefined;
     }
+  };
+
+  const announce = (message: string) => {
+    setAnnouncement(message);
+    window.setTimeout(() => setAnnouncement(""), 1600);
   };
 
   useEffect(() => {
@@ -262,6 +280,10 @@ export function CopyPaletteMenu({
             }}
           />
         ))}
+        {actions?.({ close: closeMenu, announce })}
+        <p className="copy-palette-menu__feedback" aria-live="polite" aria-atomic="true">
+          {announcement}
+        </p>
       </div>
     </div>
   );

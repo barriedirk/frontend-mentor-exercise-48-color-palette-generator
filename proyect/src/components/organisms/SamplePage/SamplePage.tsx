@@ -1,15 +1,20 @@
 import type { CSSProperties } from "react";
-import type { PaletteRoles } from "../../../lib/palette/roles";
-import { samplePageLabel } from "../../../lib/palette/roles";
-import { FellsideMark } from "./illustrations/FellsideMark";
-import { HeroLandscape } from "./illustrations/HeroLandscape";
-import { WalkBrackenfoldEdge } from "./illustrations/WalkBrackenfoldEdge";
-import { WalkMirefootWater } from "./illustrations/WalkMirefootWater";
-import { WalkHazelClough } from "./illustrations/WalkHazelClough";
+import type { OnRoles, PaletteRoles } from "../../../lib/palette/roles";
+import { luminosityStops, onRoles, samplePageLabel } from "../../../lib/palette/roles";
+import HeroLandscape from "../../../assets/images/illustration-hero.svg?react";
+import WalkBrackenfoldEdge from "../../../assets/images/illustration-brackenfold-edge.svg?react";
+import WalkMirefootWater from "../../../assets/images/illustration-mirefoot-water.svg?react";
+import WalkHazelClough from "../../../assets/images/illustration-hazel-clough.svg?react";
+import FellsideMark from "../../../assets/images/logo-fellside.svg?react";
 import "./SamplePage.css";
 
 export interface SamplePageProps {
-  /** The five resolved display roles. */
+  /**
+   * The five palette colors in strip order. The component derives display roles
+   * and luminosity stops from them so illustrations stay stable in dark preview.
+   */
+  palette: readonly string[];
+  /** The five resolved display roles (page/cards/buttons/footer/text). */
   roles: PaletteRoles;
   /** Whether the dark-preview inversion is active (affects the aria label). */
   dark?: boolean;
@@ -45,20 +50,34 @@ const WALKS: readonly Walk[] = [
 ];
 
 /**
- * A static sample web page ("Fellside") painted with the palette roles.
+ * A static sample web page ("Fellside") painted with the palette.
  *
  * It is a picture, not a live page: links and buttons do not respond, and the
  * whole thing is exposed to assistive tech as one image with the spec's
- * sentence. The role-to-color mapping is owned by the caller (`rolesFor`), so
- * dark preview is just a different set of roles — the component stays dumb.
+ * sentence. Roles drive the UI chrome; luminosity stops drive the illustrations
+ * so they keep their structure when dark preview inverts page/text.
  */
-export function SamplePage({ roles, dark = false, className }: SamplePageProps) {
+export function SamplePage({ palette, roles, dark = false, className }: SamplePageProps) {
+  const [lightest, light, mid, darkTone, darkest] = luminosityStops(palette);
+  const on: OnRoles = onRoles(roles);
+
   const style = {
     "--sample-page": roles.page,
     "--sample-cards": roles.cards,
     "--sample-buttons": roles.buttons,
     "--sample-footer": roles.footer,
     "--sample-text": roles.text,
+    "--sample-on-buttons": on.onButtons,
+    "--sample-on-footer": on.onFooter,
+    // Positional stops for the starter illustrations (stable across dark preview).
+    "--lightest": lightest,
+    "--light": light,
+    "--mid": mid,
+    "--dark": darkTone,
+    "--darkest": darkest,
+    // Fellside mark follows role accents (matches Figma dark-preview frame).
+    "--fellside-sun": roles.buttons,
+    "--fellside-peak": roles.text,
   } as CSSProperties;
 
   return (
