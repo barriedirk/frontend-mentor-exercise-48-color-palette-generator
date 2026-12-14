@@ -1189,3 +1189,26 @@ cosa**:
 - **La sombra del Toast va en los tres anchos.** El `.fig` solo la dibuja en
   `Full` y `Wide`; en `Hug` se añade `--shadow-md` a propósito para que la
   píldora se separe igual de un pozo de color.
+- **Orden de `@layer` en `main.tsx`: la hoja global va primero.** Una capa se
+  ordena la primera vez que aparece su nombre; si `App` se importa antes que
+  `styles/index.css`, el primer CSS de componente crea `components` antes de
+  que se evalúe `@layer reset, tokens, base, components, utilities`, y la capa
+  queda *por debajo* de `reset`. El síntoma visible era el doble candado
+  (`svg { display: block }` del reset ganaba al `display: none` del segundo
+  glifo), pero el daño era global: `font: inherit`, `background: none` y
+  `border: 0` del reset anulaban la tipografía y el relleno de todos los
+  controles. En el bundle se veía igual: el CSS de producción empezaba en
+  `@layer components{`. Arreglado en `b9c404c`, con el comentario en
+  `main.tsx` para que nadie lo reordene.
+- **La paleta cambia a filas por debajo de 1440 (`@media (max-width: 1439px)`).**
+  Columnas solo mientras quepan 259px por swatch: `5 × 259 + 4 × 12 + 96 = 1439`.
+  Por debajo, `.app-page__colors` pasa a una columna de cinco filas y el propio
+  `Swatch` hace el resto con sus container queries (≥320 → fila con el código a
+  la izquierda y el candado a la derecha; <400 → el candado se queda en círculo
+  de 40px). Se descartó encoger el código a `small` (22px): `#EEE8DF` mide
+  ~145px y la columna a 768 son 131. Las filas se **estiran** (`1fr`): el 147.8
+  de Figma es el reparto del sobrante a 768, no un alto intrínseco. El `gap` de
+  8px del móvil se conserva en el bloque de 599, que ya no repite las columnas.
+  Verificado contra el frame `Tablet - Palette - Default` (`19:467`): el
+  desajuste baja del 56% (cinco columnas) al 21%, y el de texto del 4.0% al
+  1.7%; el resto es la altura de fila elegida.
