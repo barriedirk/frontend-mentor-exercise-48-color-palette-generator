@@ -23,20 +23,6 @@
     min-block-size: 0;
   }
 
-  /* 5 × 259 + 4 × 12 is the design's desktop well: 1343px, the 1344 the page
-     has once its 48px gutters are taken. Narrower than that and a column can
-     no longer hold the 259px swatch the code is drawn for, so the five colours
-     stack as rows — Figma's tablet (704) and mobile (351) pictures. The rows
-     do the rest by themselves: Swatch's container queries already turn a
-     ≥320px swatch into the row with the code at the left and the lock at the
-     right, and the labelled lock keeps its word only from 400px up. */
-  @media (max-width: 1439px) {
-    .app-page__colors {
-      grid-template-columns: 1fr;
-      grid-template-rows: repeat(5, minmax(0, 1fr));
-    }
-  }
-
   .app-page__colors > .swatch {
     min-block-size: 0;
   }
@@ -135,10 +121,9 @@
       gap: 12px;
     }
 
-    /* The design's phone gap is 8, not the 12 the wider layouts use. The rows
-       are already one column from the 1439px rule above. */
     .app-page__colors {
-      gap: 8px;
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(5, minmax(0, 1fr));
     }
 
     .app-page__controls {
