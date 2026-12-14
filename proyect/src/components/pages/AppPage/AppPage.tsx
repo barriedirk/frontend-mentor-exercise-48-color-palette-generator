@@ -8,6 +8,7 @@ import { Button } from "../../atoms/Button/Button";
 import { Icon } from "../../atoms/Icon/Icon";
 import { Toast } from "../../molecules/Toast/Toast";
 import { PaletteTypeCaption } from "../../molecules/PaletteTypeCaption/PaletteTypeCaption";
+import { RoleLabel } from "../../molecules/RoleLabel/RoleLabel";
 import { CopyPaletteMenu } from "../../organisms/CopyPaletteMenu/CopyPaletteMenu";
 import { CopyPaletteFileActions } from "../../organisms/CopyPaletteMenu/CopyPaletteFileActions";
 import { Header } from "../../organisms/Header/Header";
@@ -85,6 +86,17 @@ export function AppPage() {
     dispatch({ type: "show-toast", message, tone });
   };
 
+  /** The strip, the roles row and the palette share one clipboard path. */
+  const copyColor = async (color: string) => {
+    const ok = await navigator.clipboard
+      ?.writeText(color)
+      .then(() => true, () => false);
+    showToast(
+      ok ? `Copied ${color}` : "Could not copy to clipboard.",
+      ok ? "success" : "failure",
+    );
+  };
+
   return (
     <div className="app-page" data-view={state.view} data-theme={state.theme}>
       <Header
@@ -135,26 +147,43 @@ export function AppPage() {
                 context="palette"
                 locked={state.locks[index] ?? false}
                 onToggleLock={() => dispatch({ type: "toggle-lock", index })}
-                onCopy={async () => {
-                  const ok = await navigator.clipboard?.writeText(color).then(() => true, () => false);
-                  showToast(ok ? `Copied ${color}` : "Could not copy to clipboard.", ok ? "success" : "failure");
-                }}
+                onCopy={() => copyColor(color)}
               />
             ))}
           </section>
         ) : (
           <section id="preview-view" className="app-page__preview" aria-label="Palette preview">
-            <div className="app-page__preview-strip">
-              {palette.colors.map((color, index) => (
-                <div key={index} className="app-page__preview-color" style={{ backgroundColor: color }} aria-hidden="true" />
-              ))}
-            </div>
-            <div className="app-page__role-labels" aria-label="Colour roles">
-              {ROLE_LABELS.map((label) => (
-                <span key={label} className="app-page__role-label">
-                  <span className="app-page__role-name">{label}</span>
-                </span>
-              ))}
+            <div className="app-page__preview-colors">
+              <div className="app-page__preview-strip">
+                {palette.colors.map((color, index) => (
+                  <Swatch
+                    key={index}
+                    hex={color.replace("#", "")}
+                    ink={pickTextColor(color, "#FFFFFF", "#000000") === "#FFFFFF" ? "light" : "dark"}
+                    context="preview"
+                    locked={state.locks[index] ?? false}
+                    onToggleLock={() => dispatch({ type: "toggle-lock", index })}
+                    onCopy={() => copyColor(color)}
+                  />
+                ))}
+              </div>
+              <div
+                className="app-page__role-labels"
+                role="group"
+                aria-label="Colour roles"
+              >
+                {ROLE_LABELS.map((label, index) => {
+                  const color = palette.colors[index];
+                  return (
+                    <RoleLabel
+                      key={label}
+                      label={label}
+                      hex={color?.replace("#", "")}
+                      onCopy={color ? () => copyColor(color) : undefined}
+                    />
+                  );
+                })}
+              </div>
             </div>
             <div className="app-page__sample-wrap">
               <SamplePage palette={palette.colors} roles={roles} dark={state.darkPreview} />

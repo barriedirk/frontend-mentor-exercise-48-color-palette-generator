@@ -31,10 +31,11 @@ tenga que releer el diseño.
 | Organismo `CopyPaletteMenu` (popover menu/sheet/landscape) + `lib/clipboard` + stories | ✅ |
 | Molécula `SwatchLock` (labelled/icon/compact/compact-small) + stories | ✅ |
 | Molécula `SwatchCopyHex` (large/small, copiado, icono opcional) + stories | ✅ |
+| Molécula `RoleLabel` (nombre + código copiable, tres layouts) + stories | ✅ |
 | Lógica de dominio (`src/lib`) | ⏳ (`paletteModes.ts`, `clipboard.ts` hechos) |
 | Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
-| Pantalla `Preview` / Sample page | ⏳ |
+| Pantalla `Preview` / Sample page | ✅ |
 | Variantes tablet / mobile | ⏳ |
 
 ## 2. Stack
@@ -1083,7 +1084,79 @@ Notas de los tests, no del componente: cualquier story que mida texto espera
 164); no se afirma el keyword de `justify-content` porque Chrome lo serializa
 como `flow-start`, y un `translate` cero se serializa con un solo valor.
 
-### 6.14 Stories
+### 6.14 `RoleLabel` — molecule ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/RoleLabel` | Nombre del rol + su código cuando el strip no lo lleva; tres layouts por container query |
+| `molecules/RoleLabel/RoleLabel.stories.tsx` | 5 stories; los tres anchos, copia y la fila completa de tablet |
+
+El Preview no pierde el código al estrecharse: **cambia de sitio**. En las celdas
+de 259 el hex vive dentro del color (`Swatch`, 22/700) y la fila de roles es
+solo el nombre; en las de 131 el swatch conserva únicamente el lock de 40 y el
+código pasa a esta molécula, debajo del color; por debajo de 100 no cabe en
+ninguno de los dos y queda el nombre, como en el diseño.
+
+| Ancho de la celda | `Swatch` | `RoleLabel` |
+|---|---|---|
+| ≥ 180 | código 22/700 + lock de 40 | nombre, muted, inset de 8 |
+| 100–179 | lock de 40, sin código | nombre + código 13/700 copiable, centrados |
+| < 100 | lock `compact` que llena el tile | nombre centrado, en la tinta de texto |
+
+Los tres anchos son los del diseño: 259.2 (Desktop), 131.2 (Tablet) y 63.8
+(Mobile). En la página, la fila de roles comparte la misma rejilla de cinco
+columnas y el mismo `gap` que el strip, así que cada etiqueta mide exactamente
+lo que el color de arriba: el código se va al swatch en 1044 (celda 180) y
+vuelve a la fila en 1043 (celda 179.8), sin un corte de viewport distinto.
+
+Decisiones:
+
+- **El contenedor es la raíz y el layout vive en `__content`.** Un container
+  query solo estiliza descendientes: poner `container` y las reglas de layout en
+  el mismo div no hace nada. Es el mismo patrón que `Swatch` con `__body`, y
+  permite que la etiqueta consulte su propia celda (259/131/64) sin una prop
+  `layout` ni un media query de página.
+- **El código se oculta con `display: none`, no con `visibility`.** Fuera de
+  100–179 no existe para el teclado ni para el lector; dejarlo escondido pero
+  focusable crearía un tab stop invisible. En ≥ 180 el botón está en el swatch;
+  en < 100 el diseño no lo pinta y el código sigue en la pestaña Palette y en el
+  nombre del lock ("Lock #EEE8DF").
+- **El único tramo sin copia por color es 600–611.** Con el `gap` de 12 y el
+  padding de 32 de esa franja, la celda mide 97.6–99.8: el swatch ya es compacto
+  y la fila aún no enseña el código. Son 12px de ventana; el resto del rango
+  tiene siempre una de las dos affordances.
+- **El nombre en móvil usa `--color-text`, no el muted.** Figma cambia la tinta
+  del `Layout=Label centred` (#1b1f24) frente a las otras dos (#545b63); a 13px
+  el muted se queda corto sobre el fondo de página.
+- **La fila es un `group` con nombre.** Antes el `aria-label="Colour roles"`
+  colgaba de un `<div>` sin rol y se ignoraba. Ahora el grupo se anuncia y el
+  botón del código se llama "Copy #EEE8DF", el mismo nombre que el del swatch;
+  nunca coinciden en el árbol porque uno de los dos está en `display: none`.
+- **Hover con subrayado y foco con el anillo compartido.** El subrayado de 1px
+  sigue a los glifos y solo se activa con puntero fino; el foco usa el outline
+  violeta de 3px con 2 de offset, como `Button`.
+- **La fila de roles mide lo que el diseño.** El bloque Colors va de 64 a 89
+  (desktop, 24.9 de fila) o a 92 (tablet, 28); el `gap` strip → roles es 0 y los
+  4px son padding de la fila; el bloque queda a 24 del sample. Medido en
+  navegador: roles a y=160 con el strip terminando en 160, y sample a +24.
+- **El strip es `Swatch`, no cinco divs.** Antes eran cinco `<div>` con
+  `background-color` y `aria-hidden`: ni borde, ni radio 12, ni código, ni lock,
+  ni interacción, y fuera del árbol de accesibilidad. Ahora monta el mismo
+  componente que Palette con `context="preview"`, así que el lock y el código
+  del Preview son los mismos controles que en la otra pestaña.
+- **La tira mide 64, y 56 solo cuando la celda ya es compacta.** El diseño pide
+  56 en el móvil, pero a 599 una celda mide 108.6 y el lock de 40 necesita los
+  64 del tablet: el corte de altura va en 555 (celda 99.8), no en el 599 del
+  padding. Así no hay un tile de 56 con un círculo de 40 desbordando.
+- **Medida contra el `.fig` con `compare_image` (umbral 16):** Desktop 0.66 %
+  (0.56 no-texto), Tablet 0.72 % (0.59) y Mobile 0.73 % (0.55). Antes de montar
+  el swatch y el rol, el Tablet daba 26 %: la tira plana no tenía ni el borde ni
+  el lock, y el código no existía en ningún ancho.
+- **5 stories:** `Desktop` (259, sin código), `Tablet` (131, código de 24 y
+  centrado), `Phone` (63.8, solo nombre), `Copy` (callback) y `Row` (la fila de
+  704 con cinco botones).
+
+### 6.15 Stories
 
 Este proyecto usa **CSF Factories** (`preview.meta` / `meta.story`), no
 `Meta`/`StoryObj`, porque `.storybook/preview.tsx` usa `definePreview`:
@@ -1225,3 +1298,17 @@ cosa**:
   1200–1440 queda con columnas de 211–259, más estrechas que las 259 del
   diseño: el código deja 17px a su derecha a 1200 y 65 a 1440. Verificado sin
   desbordes ni solapes de 320 a 1440.
+- **En Preview el código cambia de sitio, no se encoge.** La tira monta
+  `Swatch` con `context="preview"`: en celdas de 259 lleva el hex de 22/700 y el
+  lock de 40; en 131 solo el lock; en 64 el lock compacto. Cuando el swatch
+  suelta el código (celda < 180) lo recoge `RoleLabel` en la fila de roles, con
+  un botón de 13/700; por debajo de 100 la fila tampoco lo pinta, que es lo que
+  hace Figma. La tira y la fila comparten rejilla y `gap`, así que el relevo cae
+  en 1044/1043 sin un breakpoint propio. La tira mide 64 y baja a 56 solo en
+  555 (celda 99.8, ya compacta); entre 600 y 611 no hay copia por color en
+  Preview —el único tramo—, y en móvil la pestaña Palette sigue siendo el sitio
+  del código. `compare_image` con umbral 16: Desktop 0.66 %, Tablet 0.72 %
+  (antes 26 %) y Mobile 0.73 %.
+- **Desborde horizontal preexistente en Preview a 375–390.** La `.tooltip__bubble`
+  del header queda fuera del viewport y deja ~102px de scroll horizontal. No
+  viene de la tira ni del rol; sigue pendiente y no se ha tocado en este cambio.

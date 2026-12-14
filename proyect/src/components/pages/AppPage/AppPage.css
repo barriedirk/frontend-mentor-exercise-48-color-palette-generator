@@ -46,37 +46,39 @@
   .app-page__preview {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
     flex: 1;
     min-block-size: 0;
+  }
+
+  /* Colors is one block: the strip and its role row follow the design, and
+     the block sits 24px above the sample page. */
+  .app-page__preview-colors {
+    display: flex;
+    flex-direction: column;
+    flex: none;
   }
 
   .app-page__preview-strip {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
+    gap: 12px;
     block-size: 64px;
     flex: none;
   }
 
-  .app-page__preview-color {
-    border-radius: 8px;
+  .app-page__preview-strip > .swatch {
     min-inline-size: 0;
   }
 
+  /* The same five-column grid as the strip, so each role label is exactly as
+     wide as the colour above it and its container query turns at the same
+     point the swatch does. The 4px is the design's Roles frame padding. */
   .app-page__role-labels {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
-    padding-inline: 4px;
-  }
-
-  .app-page__role-label {
-    text-align: center;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--color-text-muted);
+    gap: 12px;
+    padding-block-start: var(--spacing-050);
   }
 
   .app-page__sample-wrap {
@@ -138,8 +140,11 @@
     }
 
     /* The design's phone gap is 8, not the 12 the wider layouts use. The rows
-       already come from the 1199px rule above. */
-    .app-page__colors {
+       already come from the 1199px rule above; the Preview strip and its roles
+       row use the same 8 as the palette rows. */
+    .app-page__colors,
+    .app-page__preview-strip,
+    .app-page__role-labels {
       gap: 8px;
     }
 
@@ -151,6 +156,17 @@
     .app-page__controls > .button {
       width: 100%;
       justify-content: center;
+    }
+  }
+
+  /* The design's phone strip is 56 tall, but only once its cells are compact
+     tiles (< 100 wide): Swatch's 40px lock circle needs the tablet's 64. At
+     555 a cell is 99.8 with the phone's 24+32 of padding and gaps; at 556 it
+     is 100 and jumps to the circle, which is why the height turns here and not
+     at the 599 padding breakpoint. */
+  @media (max-width: 555px) {
+    .app-page__preview-strip {
+      block-size: 56px;
     }
   }
 }

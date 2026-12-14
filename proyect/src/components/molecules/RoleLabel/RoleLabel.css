@@ -1,0 +1,113 @@
+/**
+ * RoleLabel — a colour's role name, and its code when the strip cannot hold it.
+ *
+ * Figma's `Role label` set has three layouts; the width chooses them here:
+ *
+ *   width     what shows              Figma
+ *   < 100     the name, centred       `Layout=Label centred`
+ *   100–179   the name + its code     `Layout=Label and code`
+ *   ≥ 180     the name only           `Layout=Label`
+ *
+ * The code is a button because the design makes it one: on the tablet strip it
+ * is the only copy affordance for a single colour, since `Swatch` has hidden
+ * its own. Outside 100–179 it is `display: none`, not merely invisible, so it
+ * never leaves a focusable button with nothing on screen.
+ *
+ * The thresholds are the swatch cells, not viewport breakpoints: the roles row
+ * and the strip share the same five-column grid and gap, so each label is as
+ * wide as the colour above it and the code moves exactly when the colour loses
+ * it. The label's own 4px top padding is inside the item, as in the design.
+ *
+ * The root is the container and the layout sits on `__content`: a container
+ * query styles descendants only, never the container itself.
+ */
+@layer components {
+  .role-label {
+    container: role-label / inline-size;
+    min-inline-size: 0;
+    color: var(--color-text);
+    font-family: var(--type-family-sans);
+    font-size: var(--text-caption);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-caption);
+  }
+
+  .role-label__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding-block-start: var(--spacing-050);
+    text-align: center;
+  }
+
+  .role-label__name {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The phone: the design keeps only the name, in the page's ink. The hex is
+     still in the lock's accessible name, and the Palette tab still shows it. */
+  .role-label__code {
+    display: none;
+  }
+
+  /* The tablet strip: the name steps back and the code becomes the control.
+     The pair is centred as one group, as Figma centres the 89px instance in
+     its 131px cell. */
+  @container role-label (min-width: 100px) {
+    .role-label__content {
+      gap: var(--spacing-050);
+      padding-block-start: 0;
+    }
+
+    .role-label__name {
+      color: var(--color-text-muted);
+    }
+
+    .role-label__code {
+      display: inline-flex;
+      align-items: center;
+      block-size: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--corner-radius-8);
+      background: none;
+      color: var(--color-text);
+      font: inherit;
+      cursor: pointer;
+    }
+  }
+
+  /* The desktop strip: the code is back on the colour, so the row is labels
+     only, left-aligned to the design's 8px inset. */
+  @container role-label (min-width: 180px) {
+    .role-label__content {
+      justify-content: flex-start;
+      padding-inline: var(--spacing-100);
+      padding-block-start: var(--spacing-050);
+      text-align: start;
+    }
+
+    .role-label__code {
+      display: none;
+    }
+  }
+
+  /* The underline follows the glyphs, as in Figma, and only on a fine pointer:
+     a tap should not leave it stuck on. */
+  @media (hover: hover) and (pointer: fine) {
+    .role-label__code:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  }
+
+  .role-label__code:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}

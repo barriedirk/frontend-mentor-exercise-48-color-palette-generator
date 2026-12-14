@@ -1,0 +1,25 @@
+/* Demo frames: the label is an inline-size container, so each story gives it
+   the width of the strip cell it lives in. The 259/131/64 cells are the ones
+   Figma draws; the 704 row is the tablet composition, five cells plus gaps. */
+.role-label-demo {
+  display: grid;
+}
+
+.role-label-demo--desktop {
+  inline-size: 259.2px;
+}
+
+.role-label-demo--tablet {
+  inline-size: 131.2px;
+}
+
+.role-label-demo--phone {
+  inline-size: 63.8px;
+}
+
+.role-label-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  inline-size: 704px;
+}
