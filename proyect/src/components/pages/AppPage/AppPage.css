@@ -23,6 +23,22 @@
     min-block-size: 0;
   }
 
+  /* The full-size code is 186px wide and sits 8px from the colour's edge, so a
+     column needs about 210 to keep its 16px of right padding:
+     5 × 210 + 4 × 12 + 96 = 1194. Below 1200 the page stops drawing columns
+     and stacks the five colours as rows — the shape Figma draws for its tablet
+     and phone frames, where every row is wide enough for Swatch's own row
+     layout (code and icon at the left, lock at the right) at the design's
+     28px code size. Nothing is shrunk, and the copy icon never disappears; the
+     rows stretch to fill, as the colour is the content. 1200 rather than 1194
+     keeps a little slack for the font's rounding. */
+  @media (max-width: 1199px) {
+    .app-page__colors {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+  }
+
   .app-page__colors > .swatch {
     min-block-size: 0;
   }
@@ -121,9 +137,10 @@
       gap: 12px;
     }
 
+    /* The design's phone gap is 8, not the 12 the wider layouts use. The rows
+       already come from the 1199px rule above. */
     .app-page__colors {
-      grid-template-columns: 1fr;
-      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 8px;
     }
 
     .app-page__controls {

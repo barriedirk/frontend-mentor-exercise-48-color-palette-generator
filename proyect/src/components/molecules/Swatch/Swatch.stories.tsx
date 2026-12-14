@@ -74,9 +74,10 @@ export const Row = meta.story({
 });
 
 /**
- * The 183px column a 1060-wide window leaves: the palette still draws five
- * columns, so the code steps down to the 22/700 preset and its 28px icon
- * instead of spilling over the colour. The large code needs 210px of swatch.
+ * The narrowest column the page draws: a 1200-wide window leaves 211px each.
+ * The code keeps its full 28px size and its icon here — the page stacks rows
+ * below 1200 instead of shrinking the code — so this frame is the floor that
+ * proves the pairing still fits.
  */
 export const ColumnNarrow = meta.story({
   decorators: [frame("column-narrow")],
@@ -86,34 +87,12 @@ export const ColumnNarrow = meta.story({
     const swatch = hex.closest(".swatch")!;
     const icon = hex.querySelector(".swatch-copy-hex__icon")!;
 
-    await expect(getComputedStyle(hex).fontSize).toBe("22px");
+    await expect(getComputedStyle(hex).fontSize).toBe("28px");
     await expect(getComputedStyle(icon).display).toBe("flex");
-    await expect(icon.getBoundingClientRect().width).toBe(28);
-    near(hex.getBoundingClientRect().width, 144);
-    await expect(hex.getBoundingClientRect().right).toBeLessThan(
-      swatch.getBoundingClientRect().right,
-    );
-  },
-});
-
-/**
- * The 131px column of the 768 tablet: at 22px the code and the icon still need
- * 169px, so the icon goes and the code holds the line alone. The name still
- * says "Copy", so the affordance survives without the glyph.
- */
-export const ColumnTight = meta.story({
-  decorators: [frame("column-tight")],
-  play: async ({ canvas }) => {
-    await document.fonts.ready;
-    const hex = canvas.getByRole("button", { name: "Copy #EEE8DF" });
-    const swatch = hex.closest(".swatch")!;
-    const icon = hex.querySelector(".swatch-copy-hex__icon")!;
-
-    await expect(getComputedStyle(icon).display).toBe("none");
-    await expect(getComputedStyle(hex).fontSize).toBe("22px");
-    near(hex.getBoundingClientRect().width, 113);
-    await expect(hex.getBoundingClientRect().right).toBeLessThan(
-      swatch.getBoundingClientRect().right,
+    await expect(icon.getBoundingClientRect().width).toBe(36);
+    near(hex.getBoundingClientRect().width, 186);
+    await expect(hex.getBoundingClientRect().right).toBeLessThanOrEqual(
+      swatch.getBoundingClientRect().right - 16,
     );
   },
 });

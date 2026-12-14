@@ -883,7 +883,7 @@ Decisiones:
 | Archivo | Qué hace |
 |---|---|
 | `molecules/Swatch` | Un color con su lock y su hex encima; seis composiciones por container query |
-| `molecules/Swatch/Swatch.stories.tsx` | 14 stories; los seis layouts, las dos columnas estrechas, dos inks, locked, copied, acciones, orden de tab y galería |
+| `molecules/Swatch/Swatch.stories.tsx` | 13 stories; los seis layouts, la columna más estrecha, dos inks, locked, copied, acciones, orden de tab y galería |
 
 El set `Swatch` (`6:379`) tiene seis variantes `Layout`: `Column`, `Row`,
 `Row Compact`, `Strip`, `Strip Icon` y `Strip Compact`. El componente no tiene
@@ -947,19 +947,19 @@ Decisiones:
   glifo del código 22/700; cajas, orden, lock y bordes caen donde el diseño.
   El primer intento dio 12.7 % en el strip porque el hex quedaba a la derecha:
   faltaba el `order: -1` de la fila de Preview.
-- **12 stories:** columna, fila, fila con palabra, ink claro, los tres strips,
-  copiado, acciones, orden de tab, toggle controlado y galería. Las medidas se
-  afirman con `boundingBox` (259 × 679, 351 × 113.6, 704 × 147.8) y el orden de
-  foco con `userEvent.tab()`.
-- **El código baja de tamaño en la columna estrecha.** Las cinco columnas de la
-  paleta solo miden 259 a 1440; por debajo, el swatch se queda con lo que le da
-  la rejilla (183 a 1060, 131 a 768). El código `large` con su icono de 36
-  necesita 210px (186 del control + 24 del body), así que por debajo de 210 el
-  código pasa al preset `small` (22/700, icono de 28) y por debajo de 169 se
-  queda sin icono: solo así entra en 131. El botón conserva el nombre
-  "Copy #EEE8DF", así que la acción sigue existiendo sin glifo. Queda abierto el
-  tramo 600–767 (columnas de 98–131, donde 22px aún se sale 3px a 700 y 23px a
-  600); la salida sería subir el corte del móvil o añadir un tercer escalón.
+- **13 stories:** columna, columna estrecha, fila, fila con palabra, ink claro,
+  los tres strips, copiado, acciones, orden de tab, toggle controlado y galería.
+  Las medidas se afirman con `boundingBox` (259 × 679, 351 × 113.6,
+  704 × 147.8) y el orden de foco con `userEvent.tab()`.
+- **El código no se encoge: la página apila filas.** Se probó primero a bajar el
+  código al preset `small` (22/700, icono de 28) por debajo de 210px de swatch y
+  a quitarle el icono por debajo de 169; se descartó porque la affordance de
+  copiar cambiaba de forma con el ancho. Ahora `AppPage` deja de dibujar
+  columnas por debajo de 1200 (ver §10), así que la columna más estrecha que
+  existe mide 211: 8 de inset + 186 del código + 17 de sobrante, y el código
+  conserva siempre sus 28px y su icono de 36. `ColumnNarrow` fija ese suelo: en
+  211.2 × 300 afirma 28px, icono de 36 y que el código queda dentro del swatch.
+  No hay ningún estado del swatch en el que el código cambie de tamaño.
 
 ### 6.12 `Tooltip` — molecule ✅
 
@@ -1209,12 +1209,19 @@ cosa**:
   controles. En el bundle se veía igual: el CSS de producción empezaba en
   `@layer components{`. Arreglado en `b9c404c`, con el comentario en
   `main.tsx` para que nadie lo reordene.
-- **La paleta se queda en 5 columnas en todos los anchos.** Se probó a apilar
-  filas por debajo de 1440 (`e2304b5`), siguiendo `Tablet - Palette - Default`
-  (`19:467`), donde `Colors` es `VERTICAL` y las filas miden 704 × 147.8; se
-  revirtió porque el objetivo es mantener la rejilla de desktop también en
-  tablet. Queda una consecuencia por resolver: a 768 cada columna mide 131px y
-  el código de 28px mide 186px con su icono (~138 sin él), así que se sale
-  ~35px. En Figma no ocurre porque ahí son filas. Para que quepa hay que
-  decidir qué cede por debajo de ~200px de swatch: `size="small"` (22px, 145
-  con icono) más ocultar el icono, o un tamaño que el diseño no tiene.
+- **La paleta apila filas por debajo de 1200.** Las cinco columnas necesitan
+  ~210px cada una para que el código de 28px (186 con su icono de 36) quede con
+  sus 8px de inset y 16 de padding derecho: `5 × 210 + 4 × 12 + 96 = 1194`; el
+  corte se pone en 1200 para no apurar el redondeo de la fuente. Antes se probó
+  a apilar ya en 1440 (`e2304b5`), siguiendo `Tablet - Palette - Default`
+  (`19:467`, `Colors` en `VERTICAL`), y se revirtió porque se quería conservar
+  la rejilla de escritorio en tablet; y se probó a encoger el código a 22px y
+  quitarle el icono por debajo de 210/169 (`ef8dd9a`), y también se revirtió
+  porque la affordance de copiar no debe cambiar de forma. La regla final es
+  una sola: arriba de 1200, cinco columnas de 211–259; por debajo, una columna
+  de cinco filas (125.6 de alto a 1060, 135.2 a 768 frente a los 147.8 del
+  `.fig`; las filas se estiran) y el swatch entra en su layout de fila por su
+  propia container query de 320. En móvil se conserva el `gap` de 8. El tramo
+  1200–1440 queda con columnas de 211–259, más estrechas que las 259 del
+  diseño: el código deja 17px a su derecha a 1200 y 65 a 1440. Verificado sin
+  desbordes ni solapes de 320 a 1440.

@@ -21,9 +21,11 @@
  * Preview strips. Figma needs six `Layout` variants because its components
  * cannot reflow; CSS can, so the component has no `layout` prop.
  *
- * The palette's five columns are only 259px at 1440 and narrower below it, so
- * the column keeps its shape but its code steps down: 22px under 210px of
- * swatch, and no copy icon under 169 (the "narrow column" query below).
+ * The palette's five columns are only 259px at 1440 and narrower below it. The
+ * full-size code needs 186px plus the body's padding, so the page stops using
+ * columns before the code would press against the colour: below 1200 it stacks
+ * the five colours as rows instead, which is the shape of the design's tablet
+ * and phone frames. The swatch itself always keeps the full-size code.
  *
  * The 2px edge is an inset shadow, not a border, exactly as on the lock: Figma
  * draws its stroke inside the frame, and a border would add 2px to the padding.
@@ -66,34 +68,6 @@
 
   .swatch[data-context="palette"] .swatch-lock {
     margin-inline-start: var(--spacing-100);
-  }
-
-  /* ── Palette: the code in a narrow column ────────────────────────── */
-  /* The 259px column is what the code is drawn for, but five columns are as
-     wide as the viewport allows: from 1156 down to 768 the palette keeps the
-     desktop grid and the swatch gets down to 131px. The large code and its
-     36px icon need 210px (186 of control + the body's 24), so below that the
-     code takes the 22/700 preset and 28px icon of SwatchCopyHex's `small`
-     size; below 169 the icon is dropped, and only then does the pair fit a
-     131px swatch. The code is the button's name either way, so the copy
-     action keeps working with no icon to see. */
-  @container swatch (max-width: 210px) {
-    .swatch[data-context="palette"] .swatch-copy-hex {
-      padding-inline: var(--spacing-050);
-      font-size: var(--text-label-lg);
-      font-weight: var(--type-weight-bold);
-    }
-
-    .swatch[data-context="palette"] .swatch-copy-hex__icon {
-      inline-size: 28px;
-      block-size: 28px;
-    }
-  }
-
-  @container swatch (max-width: 168px) {
-    .swatch[data-context="palette"] .swatch-copy-hex__icon {
-      display: none;
-    }
   }
 
   /* ── Palette: row (351px and 704px) ─────────────────────────────── */

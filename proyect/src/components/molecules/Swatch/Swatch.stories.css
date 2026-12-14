@@ -10,18 +10,12 @@
   block-size: 679px;
 }
 
-/* The palette's five columns are as wide as the window allows. 183 is what a
-   1060-wide window gives (the code steps down there); 131 is the 768 tablet,
-   where the copy icon goes. The block sizes are shortened: only the width
-   drives the code's size. */
+/* The palette's five columns are as wide as the window allows; a 1200-wide
+   window leaves 211 each, which is the narrowest column the page draws. 131,
+   the old 768 column, is gone: the page stacks rows there instead. */
 .swatch-demo--column-narrow {
-  inline-size: 183.2px;
+  inline-size: 211.2px;
   block-size: 300px;
-}
-
-.swatch-demo--column-tight {
-  inline-size: 131.2px;
-  block-size: 160px;
 }
 
 .swatch-demo--column-gallery {
