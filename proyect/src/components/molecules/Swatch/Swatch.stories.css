@@ -10,6 +10,20 @@
   block-size: 679px;
 }
 
+/* The palette's five columns are as wide as the window allows. 183 is what a
+   1060-wide window gives (the code steps down there); 131 is the 768 tablet,
+   where the copy icon goes. The block sizes are shortened: only the width
+   drives the code's size. */
+.swatch-demo--column-narrow {
+  inline-size: 183.2px;
+  block-size: 300px;
+}
+
+.swatch-demo--column-tight {
+  inline-size: 131.2px;
+  block-size: 160px;
+}
+
 .swatch-demo--column-gallery {
   inline-size: 259px;
   block-size: 420px;

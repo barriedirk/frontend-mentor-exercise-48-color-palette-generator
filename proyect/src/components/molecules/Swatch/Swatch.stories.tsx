@@ -73,6 +73,51 @@ export const Row = meta.story({
   },
 });
 
+/**
+ * The 183px column a 1060-wide window leaves: the palette still draws five
+ * columns, so the code steps down to the 22/700 preset and its 28px icon
+ * instead of spilling over the colour. The large code needs 210px of swatch.
+ */
+export const ColumnNarrow = meta.story({
+  decorators: [frame("column-narrow")],
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const hex = canvas.getByRole("button", { name: "Copy #EEE8DF" });
+    const swatch = hex.closest(".swatch")!;
+    const icon = hex.querySelector(".swatch-copy-hex__icon")!;
+
+    await expect(getComputedStyle(hex).fontSize).toBe("22px");
+    await expect(getComputedStyle(icon).display).toBe("flex");
+    await expect(icon.getBoundingClientRect().width).toBe(28);
+    near(hex.getBoundingClientRect().width, 144);
+    await expect(hex.getBoundingClientRect().right).toBeLessThan(
+      swatch.getBoundingClientRect().right,
+    );
+  },
+});
+
+/**
+ * The 131px column of the 768 tablet: at 22px the code and the icon still need
+ * 169px, so the icon goes and the code holds the line alone. The name still
+ * says "Copy", so the affordance survives without the glyph.
+ */
+export const ColumnTight = meta.story({
+  decorators: [frame("column-tight")],
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const hex = canvas.getByRole("button", { name: "Copy #EEE8DF" });
+    const swatch = hex.closest(".swatch")!;
+    const icon = hex.querySelector(".swatch-copy-hex__icon")!;
+
+    await expect(getComputedStyle(icon).display).toBe("none");
+    await expect(getComputedStyle(hex).fontSize).toBe("22px");
+    near(hex.getBoundingClientRect().width, 113);
+    await expect(hex.getBoundingClientRect().right).toBeLessThan(
+      swatch.getBoundingClientRect().right,
+    );
+  },
+});
+
 /** The tablet's 704px row: there is room, so the lock keeps its word. */
 export const RowLabelled = meta.story({
   decorators: [frame("row-labelled")],

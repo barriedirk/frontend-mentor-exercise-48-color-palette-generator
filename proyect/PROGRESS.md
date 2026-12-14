@@ -883,7 +883,7 @@ Decisiones:
 | Archivo | Qué hace |
 |---|---|
 | `molecules/Swatch` | Un color con su lock y su hex encima; seis composiciones por container query |
-| `molecules/Swatch/Swatch.stories.tsx` | 12 stories; los seis layouts, dos inks, locked, copied, acciones, orden de tab y galería |
+| `molecules/Swatch/Swatch.stories.tsx` | 14 stories; los seis layouts, las dos columnas estrechas, dos inks, locked, copied, acciones, orden de tab y galería |
 
 El set `Swatch` (`6:379`) tiene seis variantes `Layout`: `Column`, `Row`,
 `Row Compact`, `Strip`, `Strip Icon` y `Strip Compact`. El componente no tiene
@@ -951,6 +951,15 @@ Decisiones:
   copiado, acciones, orden de tab, toggle controlado y galería. Las medidas se
   afirman con `boundingBox` (259 × 679, 351 × 113.6, 704 × 147.8) y el orden de
   foco con `userEvent.tab()`.
+- **El código baja de tamaño en la columna estrecha.** Las cinco columnas de la
+  paleta solo miden 259 a 1440; por debajo, el swatch se queda con lo que le da
+  la rejilla (183 a 1060, 131 a 768). El código `large` con su icono de 36
+  necesita 210px (186 del control + 24 del body), así que por debajo de 210 el
+  código pasa al preset `small` (22/700, icono de 28) y por debajo de 169 se
+  queda sin icono: solo así entra en 131. El botón conserva el nombre
+  "Copy #EEE8DF", así que la acción sigue existiendo sin glifo. Queda abierto el
+  tramo 600–767 (columnas de 98–131, donde 22px aún se sale 3px a 700 y 23px a
+  600); la salida sería subir el corte del móvil o añadir un tercer escalón.
 
 ### 6.12 `Tooltip` — molecule ✅
 
