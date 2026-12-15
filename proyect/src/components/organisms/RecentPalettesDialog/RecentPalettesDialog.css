@@ -1,0 +1,75 @@
+@layer components {
+  .recent-palettes {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    inline-size: min(420px, 100%);
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    padding: 0;
+    border: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lg);
+
+    /* Opening only: the drawer slides in from its edge. Closing is instant,
+       which also keeps the closed element out of the way. */
+    translate: 0 0;
+    transition: translate var(--motion-base) var(--motion-standard);
+  }
+
+  @starting-style {
+    .recent-palettes[open] {
+      translate: 100% 0;
+    }
+  }
+
+  .recent-palettes:not([open]) {
+    translate: 100% 0;
+  }
+
+  .recent-palettes::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .recent-palettes__panel {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  .recent-palettes__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-150);
+    padding: var(--spacing-200);
+    border-block-end: 1px solid var(--color-divider);
+  }
+
+  .recent-palettes__title {
+    margin: 0;
+    font-size: var(--text-heading-s);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-heading-s);
+  }
+
+  .recent-palettes__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-050);
+    margin: 0;
+    padding: var(--spacing-100);
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .recent-palettes__empty {
+    margin: 0;
+    padding: var(--spacing-300) var(--spacing-200);
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+}

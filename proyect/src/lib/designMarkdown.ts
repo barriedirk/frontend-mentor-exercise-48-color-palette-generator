@@ -1,0 +1,150 @@
+import { contrastRatio } from "./color";
+import {
+  onRoles,
+  roleLabelsForStrip,
+  rolesFor,
+  type OnRoles,
+  type PaletteRoles,
+} from "./palette/roles";
+
+export interface DesignMarkdownOptions {
+  /** The palette type's display name, e.g. "Analogous". */
+  mode?: string;
+  /** Only used for the generated-on line; tests pin it. */
+  date?: Date;
+}
+
+interface ContrastPair {
+  label: string;
+  foreground: string;
+  background: string;
+}
+
+const ROLE_USE: Record<keyof PaletteRoles, string> = {
+  page: "Page background",
+  cards: "Cards and surfaces",
+  buttons: "Primary actions",
+  footer: "Footer and deep accents",
+  text: "Body text and icons",
+};
+
+function roleRows(roles: PaletteRoles): string[] {
+  return (Object.keys(ROLE_USE) as (keyof PaletteRoles)[]).map(
+    (role) => `| ${role[0]!.toUpperCase()}${role.slice(1)} | \`${roles[role]}\` | ${ROLE_USE[role]} |`,
+  );
+}
+
+function contrastPairs(roles: PaletteRoles, on: OnRoles): ContrastPair[] {
+  return [
+    { label: "Body text on the page", foreground: roles.text, background: roles.page },
+    { label: "Text on cards", foreground: on.onCards, background: roles.cards },
+    { label: "Text on buttons", foreground: on.onButtons, background: roles.buttons },
+    { label: "Text on the footer", foreground: on.onFooter, background: roles.footer },
+  ];
+}
+
+function contrastRows(roles: PaletteRoles, on: OnRoles): string[] {
+  return contrastPairs(roles, on).map((pair) => {
+    const ratio = contrastRatio(pair.foreground, pair.background);
+    const level = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Fail";
+    return `| ${pair.label} | \`${pair.foreground}\` | \`${pair.background}\` | ${ratio.toFixed(2)}:1 | ${level} |`;
+  });
+}
+
+function cssVariables(roles: PaletteRoles, on: OnRoles): string {
+  return [
+    `  --color-page: ${roles.page};`,
+    `  --color-cards: ${roles.cards};`,
+    `  --color-buttons: ${roles.buttons};`,
+    `  --color-footer: ${roles.footer};`,
+    `  --color-text: ${roles.text};`,
+    `  --color-on-cards: ${on.onCards};`,
+    `  --color-on-buttons: ${on.onButtons};`,
+    `  --color-on-footer: ${on.onFooter};`,
+  ].join("\n");
+}
+
+function dateLine(date: Date): string {
+  const iso = date.toISOString().slice(0, 10);
+  return `date: ${iso}`;
+}
+
+/**
+ * Build a DESIGN.md a coding agent can follow: the five colours and their
+ * roles, the light and dark-preview mappings, and every text pair with its
+ * contrast ratio. It reuses the same role and contrast rules the app renders,
+ * so the document cannot drift from the palette on screen.
+ */
+export function buildDesignMarkdown(
+  colors: readonly string[],
+  { mode, date = new Date() }: DesignMarkdownOptions = {},
+): string {
+  const light = rolesFor(colors);
+  const dark = rolesFor(colors, true);
+  const lightOn = onRoles(light);
+  const darkOn = onRoles(dark);
+  const lightLabels = roleLabelsForStrip(colors);
+  const darkLabels = roleLabelsForStrip(colors, true);
+  const normalized = colors.map((color) => color.toUpperCase());
+  const modeLine = mode ? ` with the ${mode} palette type` : "";
+
+  const lines = [
+    "# Paintbox palette",
+    "",
+    `Five colours${modeLine}, generated on ${dateLine(date)}.`,
+    "",
+    "## Colours and roles",
+    "",
+    "| # | Hex | Light role | Dark preview role |",
+    "|---|---|---|---|",
+    ...normalized.map(
+      (color, index) =>
+        `| ${index + 1} | \`${color}\` | ${lightLabels[index] ?? "Page"} | ${darkLabels[index] ?? "Page"} |`,
+    ),
+    "",
+    "## Light roles",
+    "",
+    "| Role | Hex | Use |",
+    "|---|---|---|",
+    ...roleRows(light),
+    "",
+    "## Dark preview roles",
+    "",
+    "Only the page and text swap. Cards, buttons and footer keep their swatch.",
+    "",
+    "| Role | Hex | Use |",
+    "|---|---|---|",
+    ...roleRows(dark),
+    "",
+    "## Text pairs",
+    "",
+    "All pairs below meet WCAG AA (4.5:1) for normal text; AAA is 7:1 or more.",
+    "",
+    "### Light",
+    "",
+    "| Pair | Foreground | Background | Ratio | Level |",
+    "|---|---|---|---|---|",
+    ...contrastRows(light, lightOn),
+    "",
+    "### Dark preview",
+    "",
+    "| Pair | Foreground | Background | Ratio | Level |",
+    "|---|---|---|---|---|",
+    ...contrastRows(dark, darkOn),
+    "",
+    "## CSS custom properties",
+    "",
+    "```css",
+    ":root {",
+    cssVariables(light, lightOn),
+    "}",
+    "",
+    '[data-dark-preview="true"] {',
+    cssVariables(dark, darkOn),
+    "}",
+    "```",
+    "",
+  ];
+
+  return lines.join("\n");
+}

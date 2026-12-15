@@ -8,8 +8,12 @@ import { CopyOption } from "../../molecules/CopyOption/CopyOption";
 export interface CopyPaletteFileActionsProps {
   /** Entries to export. Defaults to the persisted palette log. */
   getEntries?: () => PaletteFileEntry[];
+  /** The current palette as DESIGN.md. The row is left out when absent. */
+  designMarkdown?: string;
   /** Called after a successful import. `first` is the first imported palette. */
   onImport?: (entries: PaletteFileEntry[], first: PaletteFileEntry) => void;
+  /** Opens the recent-palettes drawer. The row is left out when absent. */
+  onOpenRecent?: () => void;
   /** Called with a message for the page toast / menu feedback. */
   onMessage?: (message: string) => void;
   /** Close the menu (used after download or successful import). */
@@ -18,7 +22,9 @@ export interface CopyPaletteFileActionsProps {
 
 export function CopyPaletteFileActions({
   getEntries = loadPaletteLog,
+  designMarkdown,
   onImport,
+  onOpenRecent,
   onMessage,
   close,
 }: CopyPaletteFileActionsProps) {
@@ -29,6 +35,20 @@ export function CopyPaletteFileActions({
     downloadText(paletteFileName(), serializePaletteFile(entries));
     onMessage?.("Palette file saved.");
     close?.();
+  };
+
+  const handleDesignDownload = () => {
+    if (!designMarkdown) return;
+    downloadText("DESIGN.md", designMarkdown, "text/markdown;charset=utf-8");
+    onMessage?.("DESIGN.md saved.");
+    close?.();
+  };
+
+  const handleRecent = () => {
+    // Close first: it returns focus to the trigger, which the modal then
+    // replaces with its own first control.
+    close?.();
+    onOpenRecent?.();
   };
 
   const handleImportClick = () => {
@@ -67,6 +87,20 @@ export function CopyPaletteFileActions({
         preview="Save all generated palettes as a file"
         onClick={handleDownload}
       />
+      {designMarkdown ? (
+        <CopyOption
+          format="Download DESIGN.md"
+          preview="Roles, contrast pairs and dark mappings"
+          onClick={handleDesignDownload}
+        />
+      ) : null}
+      {onOpenRecent ? (
+        <CopyOption
+          format="Recent palettes"
+          preview="Reload a palette you generated"
+          onClick={handleRecent}
+        />
+      ) : null}
       <CopyOption
         format="Import palettes"
         preview="Load palettes from a JSON file"

@@ -36,6 +36,7 @@ tenga que releer el diseño.
 | Resto de átomos / moléculas / organismos | ⏳ |
 | Pantalla `Palette` (desktop) | ⏳ |
 | Pantalla `Preview` / Sample page | ✅ |
+| Paletas recientes + export `DESIGN.md` (ideas del README) | ✅ |
 | Variantes tablet / mobile | ⏳ |
 
 ## 2. Stack
@@ -1183,8 +1184,60 @@ export const Desktop = meta.story({ args: {} });
 - Las stories se marcan `tags: ["ai-generated"]`; si un archivo no pasa los
   tests, se le deja `needs-work` para que se vea en Storybook.
 
-## 7. Nombres reservados
+### 6.16 `Recent palettes` — molecule + organism ✅
 
+| Archivo | Qué hace |
+|---|---|
+| `molecules/RecentPaletteRow` | Una paleta del historial: cinco muestras, tipo y fecha; la fila entera es el botón |
+| `organisms/RecentPalettesDialog` | Cajón modal con las 20 más recientes, sin la que está en pantalla |
+| `state/paletteState.ts` | Acción `load-palette`: carga una entrada, reinicia locks y la mete en el historial de undo |
+| `organisms/CopyPaletteMenu/CopyPaletteFileActions.tsx` | La fila "Recent palettes" que abre el cajón |
+
+Decisiones:
+
+- **El historial ya existía; falta la vista.** `lib/paletteLog.ts` guarda hasta
+  200 entradas en `localStorage` y el estado las carga al arrancar. El cajón no
+  añade almacenamiento: solo lee `state.log`, lo invierte y quita la paleta
+  actual comparando colores normalizados + modo. Así Generate sigue siendo la
+  única escritura y undo/redo no ensucian la lista.
+- **Se entra desde el menú de Copy palette**, junto a Download/Import JSON, para
+  no añadir otro botón a una cabecera que en móvil ya va justa. El menú se
+  cierra antes de abrir el diálogo; el foco vuelve al disparador y el modal lo
+  recoge en Close.
+- **`<dialog>` nativo con `closedby="any"`.** Atrapa el foco, cierra con Escape
+  y con clic en el backdrop, y devuelve el foco al cerrar. Además hay un botón
+  Close visible (voz y teclado) y el `body` se bloquea mientras está abierto.
+  El panel se ancla al borde derecho y mide `min(420px, 100%)`; en móvil ocupa
+  el ancho completo. `max-inline-size: none` es necesario porque el UA limita
+  los `dialog` a `calc(100% - 2em)`.
+- **La animación es solo de entrada** (`translate` + `@starting-style`); al
+  cerrar no se espera. Con reduced motion la regla global deja la transición en
+  0.01ms.
+- **Cargar una paleta es un paso de historial**, no una importación: la acción
+  `load-palette` hace `pushHistory`, fija el modo, limpia locks y anuncia
+  `Palette restored: …`, así Undo puede volver a la anterior.
+- **3 stories del cajón** (`Open`, `ExcludesCurrent`, `Empty`), 1 de la fila y
+  2 de las filas del menú; axe sin violaciones.
+
+### 6.17 Export `DESIGN.md` ✅
+
+`lib/designMarkdown.ts` genera el documento desde la paleta y el modo actuales.
+Reutiliza `rolesFor`, `roleLabelsForStrip`, `onRoles` y `contrastRatio`, que son
+las mismas reglas que pinta la app, así que el documento no puede divergir de
+lo que se ve. Incluye:
+
+- cada color con su rol en claro y en dark preview;
+- las tablas de roles de ambos modos y el aviso de que solo page/text cambian;
+- los cuatro pares de texto por modo (page, cards, buttons, footer) con ratio y
+  nivel AA/AAA;
+- las custom properties CSS de ambos modos.
+
+Se descarga como `DESIGN.md` (`text/markdown`) desde la fila **Download
+DESIGN.md** del menú de Copy palette, junto al JSON. No se añade un botón nuevo
+ni se toca el comportamiento pedido. `designMarkdown.test.ts` fija el formato,
+los roles y que ningún par quede por debajo de AA.
+
+## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
 cosa**:
 

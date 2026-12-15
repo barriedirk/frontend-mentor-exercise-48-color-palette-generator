@@ -43,6 +43,7 @@ export type AppAction =
   | { type: "generate" }
   | { type: "toggle-lock"; index: number }
   | { type: "set-color"; index: number; hex: string }
+  | { type: "load-palette"; entry: PaletteFileEntry }
   | { type: "undo" }
   | { type: "redo" }
   | { type: "show-toast"; message: string; tone: "success" | "failure" }
@@ -167,8 +168,25 @@ export function reducer(state: AppState, action: AppAction): AppState {
         `Colour ${index + 1} set to ${nextHex}.`,
       );
     }
-    case "undo": {
-      if (!canUndo(state.history)) return state;
+    case "load-palette": {
+      const palette: Palette = {
+        mode: action.entry.mode as PaletteModeId,
+        colors: action.entry.colors,
+      };
+      const history = pushHistory(state.history, palette);
+      return announce(
+        {
+          ...state,
+          history,
+          selectedMode: palette.mode,
+          pendingMode: false,
+          locks: [false, false, false, false, false],
+          toast: null,
+        },
+        `Palette restored: ${palette.colors.join(", ")}.`,
+      );
+    }
+    case "undo": {      if (!canUndo(state.history)) return state;
       const history = undoHistory(state.history);
       return announce(
         { ...state, history, selectedMode: history.present.mode, pendingMode: false },

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PALETTE_MODES } from "../../../lib/paletteModes";
 import type { PaletteModeId } from "../../../lib/paletteModes";
 import { formatCssVariables, formatHexList } from "../../../lib/palette";
+import { buildDesignMarkdown } from "../../../lib/designMarkdown";
 import { buildShareLink } from "../../../lib/url";
 import { rolesFor, roleLabelsForStrip } from "../../../lib/palette/roles";
 import { pickTextColor } from "../../../lib/color";
@@ -19,6 +20,7 @@ import { PaletteTypePicker } from "../../organisms/PaletteTypePicker/PaletteType
 import { SamplePage } from "../../organisms/SamplePage/SamplePage";
 import { Swatch } from "../../molecules/Swatch/Swatch";
 import { EditColorDialog } from "../../molecules/EditColorDialog/EditColorDialog";
+import { RecentPalettesDialog } from "../../organisms/RecentPalettesDialog/RecentPalettesDialog";
 import { useAppDispatch, useAppState } from "../../../state/AppContext";
 import { selectCanRedo, selectCanUndo, selectPalette } from "../../../state/paletteState";
 import type { CopyPaletteOption } from "../../organisms/CopyPaletteMenu/CopyPaletteMenu";
@@ -38,6 +40,8 @@ export function AppPage() {
   const [copiedColor, setCopiedColor] = useState<string | null>(null);
   /** Index of the swatch being edited (opens EditColorDialog). */
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  /** Whether the recent-palettes drawer is open. */
+  const [recentOpen, setRecentOpen] = useState(false);
 
   const options = useMemo<CopyPaletteOption[]>(
     () => [
@@ -108,6 +112,10 @@ export function AppPage() {
 
   const roles = rolesFor(palette.colors, state.view === "preview" && state.darkPreview);
   const selectedMode = PALETTE_MODES.find((m) => m.id === state.selectedMode) ?? PALETTE_MODES[0]!;
+  const designMarkdown = useMemo(
+    () => buildDesignMarkdown(palette.colors, { mode: selectedMode.name }),
+    [palette.colors, selectedMode.name],
+  );
   /* The caption describes the mode under the pointer/focus, or the picked one.
      Its `selected` is the picked mode: a preview of a different one leads with
      that name, and a picked mode stays nameless while it waits for Generate. */
@@ -169,6 +177,8 @@ export function AppPage() {
             }}
             actions={({ close }) => (
               <CopyPaletteFileActions
+                designMarkdown={designMarkdown}
+                onOpenRecent={() => setRecentOpen(true)}
                 onImport={(entries, first) => {
                   dispatch({ type: "import-palettes", entries, first });
                 }}
@@ -311,6 +321,16 @@ export function AppPage() {
           if (editingIndex === null) return;
           dispatch({ type: "set-color", index: editingIndex, hex });
           setEditingIndex(null);
+        }}
+      />
+
+      <RecentPalettesDialog
+        entries={state.log}
+        current={{ colors: palette.colors, mode: palette.mode }}
+        open={recentOpen}
+        onClose={() => setRecentOpen(false)}
+        onSelect={(entry) => {
+          dispatch({ type: "load-palette", entry });
         }}
       />
 
