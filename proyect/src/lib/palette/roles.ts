@@ -13,6 +13,8 @@ export interface PaletteRoles {
 }
 
 export interface OnRoles {
+  /** Text/icon color to use on the cards fill. */
+  onCards: string;
   /** Text/icon color to use on the buttons fill. */
   onButtons: string;
   /** Text/icon color to use on the footer fill. */
@@ -31,24 +33,27 @@ export interface OnRoles {
  * `palette` is five colors in the strip order.
  */
 export function rolesFor(palette: readonly string[], dark = false): PaletteRoles {
+  // Ascending by lightness: [darkest ... lightest].
   const sorted = [...palette].sort((a, b) => lightness(a) - lightness(b));
   const s = (i: number, fb: string): string => sorted[i] ?? fb;
-  const page = s(0, "#f7f8f6");
-  const text = s(4, "#1b1f24");
+  const lightest = s(4, "#f7f8f6");
+  const darkest = s(0, "#1b1f24");
   const middle = [s(1, "#d8a38c"), s(2, "#b6363f"), s(3, "#87294d")];
-  // Most colorful (chroma = max-min). On a tie, prefer the lighter one for cards
-  // stability by picking the max chroma then higher lightness as tiebreaker.
+
+  // Most colorful (chroma = max(r,g,b) - min(r,g,b)). Tie: prefer the lighter.
   const byChroma = [...middle].sort(
     (a, b) => chroma(b) - chroma(a) || lightness(b) - lightness(a),
   );
   const buttons = byChroma[0] ?? middle[1] ?? "#b6363f";
   const rest = middle.filter((c) => c !== buttons);
+  // Of the remaining two, the lighter is cards and the other is footer.
   const restByLight = [...rest].sort((a, b) => lightness(a) - lightness(b));
-  const cards = restByLight[0] ?? middle[0] ?? "#d8a38c";
-  const footer = restByLight[1] ?? middle[2] ?? "#87294d";
+  const footer = restByLight[0] ?? middle[0] ?? "#87294d";
+  const cards = restByLight[1] ?? middle[2] ?? "#d8a38c";
+
   return dark
-    ? { page: text, cards, buttons, footer, text: page }
-    : { page, cards, buttons, footer, text };
+    ? { page: darkest, cards, buttons, footer, text: lightest }
+    : { page: lightest, cards, buttons, footer, text: darkest };
 }
 
 /**
@@ -62,19 +67,25 @@ export function luminosityStops(palette: readonly string[]): [string, string, st
   return [s(0, "#eee8df"), s(1, "#d8a38c"), s(2, "#b6363f"), s(3, "#87294d"), s(4, "#551b45")];
 }
 
-/** Pick a readable text color for `bg` from the two page/text role colors. */
+/**
+ * Text/icon color for a role fill (spec "Preview jobs"):
+ * use the page or the text role color, whichever contrasts more; if neither
+ * reaches 4.5:1, fall back to black or white.
+ */
 export function onColor(bg: string, page: string, text: string): string {
   const bgLum = lightness(bg);
   const cPage = contrast(bgLum, lightness(page));
   const cText = contrast(bgLum, lightness(text));
-  if (cPage >= cText && cPage >= 3) return page;
-  if (cText >= 3) return text;
-  // Fallback to black/white when the palette is extreme.
+  const best = cPage >= cText ? page : text;
+  const bestContrast = Math.max(cPage, cText);
+  if (bestContrast >= 4.5) return best;
+  // Neither role color reaches 4.5:1 — use black or white.
   return bgLum > 0.179 ? "#000000" : "#ffffff";
 }
 
 export function onRoles(roles: PaletteRoles): OnRoles {
   return {
+    onCards: onColor(roles.cards, roles.page, roles.text),
     onButtons: onColor(roles.buttons, roles.page, roles.text),
     onFooter: onColor(roles.footer, roles.page, roles.text),
   };
@@ -114,20 +125,56 @@ function toLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
-/** The five role labels in display order (matches the strip/roles row). */
+/** The five role names. */
 export const ROLE_LABELS = ["Page", "Cards", "Buttons", "Footer", "Text"] as const;
 export type RoleName = (typeof ROLE_LABELS)[number];
 
-/** Role values in the same order as ROLE_LABELS, for the strip/aria sentence. */
+/** Role values in the same order as ROLE_LABELS, for the aria sentence. */
 export function roleValues(roles: PaletteRoles): string[] {
   return [roles.page, roles.cards, roles.buttons, roles.footer, roles.text];
 }
 
+function normHex(hex: string): string {
+  return hex.trim().toLowerCase();
+}
+
+/**
+ * The role name for each color in strip order.
+ *
+ * Roles are assigned by brightness (not position), so the label under a swatch
+ * depends on which role that actual color received. In dark preview page/text
+ * invert, so the lightest/darkest swatches swap those two labels.
+ */
+export function roleLabelsForStrip(palette: readonly string[], dark = false): RoleName[] {
+  const roles = rolesFor(palette, dark);
+  const entries: [RoleName, string][] = [
+    ["Page", roles.page],
+    ["Cards", roles.cards],
+    ["Buttons", roles.buttons],
+    ["Footer", roles.footer],
+    ["Text", roles.text],
+  ];
+  const used = new Set<number>();
+  return palette.map((color) => {
+    const n = normHex(color);
+    const idx = entries.findIndex(([_, v], i) => !used.has(i) && normHex(v) === n);
+    if (idx >= 0) {
+      used.add(idx);
+      return entries[idx]![0];
+    }
+    return "Page";
+  });
+}
+
 /** Accessible sentence for the sample page, per interaction spec. */
 export function samplePageLabel(roles: PaletteRoles, dark = false): string {
-  const parts = ROLE_LABELS.map(
-    (label, i) => `${roleValues(roles)[i]} for the ${label.toLowerCase()}`,
-  );
+  const parts = [
+    `${roles.page} for the page`,
+    `${roles.text} for the text`,
+    `${roles.cards} for the cards`,
+    `${roles.buttons} for the buttons`,
+    `${roles.footer} for the footer`,
+  ];
   const base = `A sample web page in your colours: ${parts.join(", ")}.`;
   return dark ? `${base.slice(0, -1)}, set dark.` : base;
 }

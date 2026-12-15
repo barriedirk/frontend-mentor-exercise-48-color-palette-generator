@@ -67,6 +67,7 @@ export function SamplePage({ palette, roles, dark = false, className }: SamplePa
     "--sample-buttons": roles.buttons,
     "--sample-footer": roles.footer,
     "--sample-text": roles.text,
+    "--sample-on-cards": on.onCards,
     "--sample-on-buttons": on.onButtons,
     "--sample-on-footer": on.onFooter,
     // Positional stops for the starter illustrations (stable across dark preview).

@@ -215,6 +215,7 @@
 
   .sample-page__card {
     background: var(--_card);
+    color: var(--sample-on-cards, var(--_ink));
     border-radius: 20px;
     padding: 8px;
     display: flex;

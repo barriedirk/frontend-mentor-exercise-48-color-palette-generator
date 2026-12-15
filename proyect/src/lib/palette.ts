@@ -1,4 +1,5 @@
 import { clamp, contrastRatio, hexToHsl, hslToHex } from "./color";
+import data from "../data.json";
 import type { PaletteModeId } from "./paletteModes";
 
 export const PALETTE_SIZE = 5;
@@ -32,10 +33,7 @@ const MIN_NEIGHBOR_CONTRAST = 1.15;
 const MIN_RANDOM_HUE_GAP = 30;
 const MAX_ATTEMPTS = 80;
 
-export const DEFAULT_PALETTE: Palette = {
-  mode: "analogous",
-  colors: ["#EEE8DF", "#D8A38C", "#B6363F", "#87294D", "#551B45"],
-};
+
 
 function wrapHue(h: number): number {
   return ((h % 360) + 360) % 360;
@@ -313,6 +311,21 @@ export function parsePaletteColors(value: unknown): Palette["colors"] | null {
   }
   return colors as Palette["colors"];
 }
+
+function normalizeDefaultPalette(): Palette {
+  const fp = (data as { firstPalette?: { mode?: unknown; colors?: unknown } }).firstPalette;
+  const mode: PaletteMode = isPaletteMode(fp?.mode) ? fp.mode : "analogous";
+  const colors = parsePaletteColors(fp?.colors);
+  return {
+    mode,
+    colors: colors ?? ["#EEE8DF", "#D8A38C", "#B6363F", "#87294D", "#551B45"],
+  };
+}
+
+/** Default palette from the starter data (data.json -> firstPalette). */
+export const DEFAULT_PALETTE: Palette = normalizeDefaultPalette();
+
+
 
 export function formatCssVariables(colors: readonly string[]): string {
   const lines = colors.map((color, i) => `  --color-${i + 1}: ${color};`);

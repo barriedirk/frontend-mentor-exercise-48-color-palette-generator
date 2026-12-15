@@ -1,6 +1,7 @@
 import { DEFAULT_PALETTE, regeneratePalette } from "../lib/palette";
 import type { Palette } from "../lib/palette";
 import type { PaletteModeId } from "../lib/paletteModes";
+import { PALETTE_MODES } from "../lib/paletteModes";
 import { createHistory, pushHistory, redoHistory, undoHistory, canRedo, canUndo } from "../lib/history";
 import type { HistoryState } from "../lib/history";
 import { appendPaletteLog, loadPaletteLog, mergePaletteLog, savePaletteLog } from "../lib/paletteLog";
@@ -29,6 +30,8 @@ export interface AppState {
   selectedMode: PaletteModeId;
   pendingMode: boolean;
   toast: { message: string; tone: "success" | "failure"; key: number } | null;
+  /** Polite screen-reader announcement (spec: new colours, mode, copies, undo/redo). */
+  announcement: { text: string; key: number } | null;
   log: PaletteFileEntry[];
 }
 
@@ -43,12 +46,30 @@ export type AppAction =
   | { type: "redo" }
   | { type: "show-toast"; message: string; tone: "success" | "failure" }
   | { type: "clear-toast" }
+  | { type: "announce"; text: string }
   | { type: "import-palettes"; entries: PaletteFileEntry[]; first: PaletteFileEntry };
 
 const sessionStore = createLocalStore<PersistedSession>("paintbox:session:v1", 1);
 
 function makeEntry(palette: Palette): PaletteFileEntry {
   return { colors: palette.colors, mode: palette.mode, createdAt: new Date().toISOString() };
+}
+
+function announce(state: AppState, text: string): AppState {
+  return { ...state, announcement: { text, key: Date.now() } };
+}
+
+function modeName(mode: PaletteModeId): string {
+  return PALETTE_MODES.find((m) => m.id === mode)?.name ?? mode;
+}
+
+function paletteAnnouncement(palette: Palette, locks: readonly boolean[]): string {
+  const colors = palette.colors.join(", ");
+  const lockedCount = locks.filter(Boolean).length;
+  if (lockedCount > 0) {
+    return `New colours: ${colors}. ${lockedCount} locked.`;
+  }
+  return `New colours: ${colors}.`;
 }
 
 export function initialState(): AppState {
@@ -75,6 +96,7 @@ export function initialState(): AppState {
     selectedMode: palette.mode,
     pendingMode: false,
     toast: null,
+    announcement: null,
     log,
   };
 }
@@ -87,32 +109,40 @@ export function reducer(state: AppState, action: AppAction): AppState {
       return { ...state, darkPreview: !state.darkPreview };
     case "set-theme":
       return { ...state, theme: action.theme };
-    case "select-mode":
-      return { ...state, selectedMode: action.mode, pendingMode: action.mode !== state.history.present.mode };
+    case "select-mode": {
+      const pending = action.mode !== state.history.present.mode;
+      const next = { ...state, selectedMode: action.mode, pendingMode: pending };
+      return pending
+        ? announce(next, `${modeName(action.mode)} picked. Generate to use it.`)
+        : next;
+    }
     case "generate": {
       const mode = state.selectedMode;
       const allLocked = state.locks.every(Boolean);
       if (allLocked) {
-        return {
-          ...state,
-          toast: {
-            message: "All five colours are locked. Unlock one to get new colours.",
-            tone: "failure",
-            key: Date.now(),
+        const message = "All five colours are locked. Unlock one to get new colours.";
+        return announce(
+          {
+            ...state,
+            toast: { message, tone: "failure", key: Date.now() },
           },
-        };
+          message,
+        );
       }
       const next = regeneratePalette(state.history.present, state.locks, mode);
       const history = pushHistory(state.history, next);
       const log = appendPaletteLog(state.log, makeEntry(next));
-      return {
-        ...state,
-        history,
-        selectedMode: mode,
-        pendingMode: false,
-        log,
-        toast: null,
-      };
+      return announce(
+        {
+          ...state,
+          history,
+          selectedMode: mode,
+          pendingMode: false,
+          log,
+          toast: null,
+        },
+        paletteAnnouncement(next, state.locks),
+      );
     }
     case "toggle-lock": {
       const locks = state.locks.map((v, i) => (i === action.index ? !v : v)) as AppState["locks"];
@@ -121,17 +151,25 @@ export function reducer(state: AppState, action: AppAction): AppState {
     case "undo": {
       if (!canUndo(state.history)) return state;
       const history = undoHistory(state.history);
-      return { ...state, history, selectedMode: history.present.mode, pendingMode: false };
+      return announce(
+        { ...state, history, selectedMode: history.present.mode, pendingMode: false },
+        "Undone.",
+      );
     }
     case "redo": {
       if (!canRedo(state.history)) return state;
       const history = redoHistory(state.history);
-      return { ...state, history, selectedMode: history.present.mode, pendingMode: false };
+      return announce(
+        { ...state, history, selectedMode: history.present.mode, pendingMode: false },
+        "Redone.",
+      );
     }
     case "show-toast":
       return { ...state, toast: { message: action.message, tone: action.tone, key: Date.now() } };
     case "clear-toast":
       return { ...state, toast: null };
+    case "announce":
+      return announce(state, action.text);
     case "import-palettes": {
       const merged = mergePaletteLog(state.log, action.entries, 200);
       const palette: Palette = { mode: action.first.mode as PaletteModeId, colors: action.first.colors };

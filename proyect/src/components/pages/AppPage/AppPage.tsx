@@ -3,7 +3,7 @@ import { PALETTE_MODES } from "../../../lib/paletteModes";
 import type { PaletteModeId } from "../../../lib/paletteModes";
 import { formatCssVariables, formatHexList } from "../../../lib/palette";
 import { buildShareLink } from "../../../lib/url";
-import { rolesFor, ROLE_LABELS } from "../../../lib/palette/roles";
+import { rolesFor, roleLabelsForStrip } from "../../../lib/palette/roles";
 import { pickTextColor } from "../../../lib/color";
 import { copyText } from "../../../lib/clipboard";
 import { Button } from "../../atoms/Button/Button";
@@ -115,6 +115,8 @@ export function AppPage() {
 
   const showToast = (message: string, tone: "success" | "failure") => {
     dispatch({ type: "show-toast", message, tone });
+    // The visible toast is aria-hidden; the same message is announced politely.
+    dispatch({ type: "announce", text: message });
   };
 
   /** The strip, the roles row and the palette share one clipboard path. */
@@ -162,13 +164,13 @@ export function AppPage() {
                 : "Couldn't copy the palette. Try again.";
               showToast(message, ok ? "success" : "failure");
             }}
-            actions={({ close, announce }) => (
+            actions={({ close }) => (
               <CopyPaletteFileActions
                 onImport={(entries, first) => {
                   dispatch({ type: "import-palettes", entries, first });
                 }}
                 onMessage={(message) => {
-                  announce(message);
+                  // showToast also announces via the global live region.
                   showToast(message, message.includes("not") || message.includes("No valid") ? "failure" : "success");
                 }}
                 close={close}
@@ -216,11 +218,11 @@ export function AppPage() {
                 role="group"
                 aria-label="Colour roles"
               >
-                {ROLE_LABELS.map((label, index) => {
+                {roleLabelsForStrip(palette.colors, state.darkPreview).map((label, index) => {
                   const color = palette.colors[index];
                   return (
                     <RoleLabel
-                      key={label}
+                      key={`${index}-${label}`}
                       label={label}
                       hex={color?.replace("#", "")}
                       onCopy={color ? () => copyColor(color) : undefined}
@@ -296,13 +298,16 @@ export function AppPage() {
         </Button>
       </div>
 
-      <div className="app-page__toast-area" aria-live="polite" aria-atomic="true">
+      <div className="app-page__toast-area">
         <Toast
           message={state.toast?.message ?? ""}
           tone={state.toast?.tone ?? "success"}
           open={!!state.toast}
           width="hug"
         />
+      </div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        <span key={state.announcement?.key ?? "empty"}>{state.announcement?.text ?? ""}</span>
       </div>
     </div>
   );
