@@ -280,6 +280,8 @@ export function CopyPaletteMenu({
             }}
           />
         ))}
+        {/* closeMenu only reads the ref when the callback runs, not here. */}
+        {/* oxlint-disable-next-line react/refs */}
         {actions?.({ close: closeMenu, announce })}
         <p className="copy-palette-menu__feedback" aria-live="polite" aria-atomic="true">
           {announcement}

@@ -27,12 +27,8 @@ export function EditColorDialog({
   onSave,
 }: EditColorDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState(() => normalizeHex(hex));
-
-  // Sync draft when opened for a (possibly different) color.
-  useEffect(() => {
-    if (open) setDraft(normalizeHex(hex));
-  }, [open, hex]);
+  /** `null` means "not edited yet": show the palette's current value. */
+  const [draft, setDraft] = useState<string | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -42,7 +38,7 @@ export function EditColorDialog({
   }, [open]);
 
   const normalizedCurrent = normalizeHex(hex);
-  const normalizedDraft = normalizeHex(draft);
+  const normalizedDraft = normalizeHex(draft ?? hex);
   const unchanged = normalizedDraft === normalizedCurrent;
 
   return (
@@ -54,7 +50,10 @@ export function EditColorDialog({
         e.preventDefault(); // we control closing via state
         onClose();
       }}
-      onClose={onClose}
+      onClose={() => {
+        setDraft(null);
+        onClose();
+      }}
       onClick={(e) => {
         // Prevent accidental dismiss by clicking the backdrop.
         if (e.target === e.currentTarget) e.preventDefault();

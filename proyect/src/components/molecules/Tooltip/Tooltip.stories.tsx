@@ -219,6 +219,48 @@ export const FocusOutlivesThePointer = meta.story({
   },
 });
 
+/**
+ * Near a viewport edge the pill is pulled back inside by up to an 8px margin,
+ * whether it hangs past the left or the right edge. The triggers are pinned to
+ * each edge here, so the story holds at any viewport width.
+ */
+export const NearViewportEdge = meta.story({
+  render: () => (
+    <div style={{ position: "fixed", inset: 0 }}>
+      <div style={{ position: "absolute", left: 0, top: "50%" }}>
+        <Tooltip label="Left edge" open>
+          <Button
+            variant="ghost"
+            icon={<Icon name="undo" />}
+            aria-label="Left edge"
+          />
+        </Tooltip>
+      </div>
+      <div style={{ position: "absolute", right: 0, top: "50%" }}>
+        <Tooltip label="Right edge" open>
+          <Button
+            variant="ghost"
+            icon={<Icon name="undo" />}
+            aria-label="Right edge"
+          />
+        </Tooltip>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const name of ["Left edge", "Right edge"]) {
+      const bubble = canvas
+        .getByText(name)
+        .closest(".tooltip__bubble") as HTMLElement;
+      await waitFor(() => {
+        const rect = bubble.getBoundingClientRect();
+        expect(rect.left).toBeGreaterThanOrEqual(8);
+        expect(rect.right).toBeLessThanOrEqual(window.innerWidth - 8);
+      });
+    }
+  },
+});
+
 /** A finger never opens it: the pointer type has to be a mouse. */
 export const TouchIgnored = meta.story({
   args: { label: "Undo", shortcut: "⌘Z", children: undoButton },

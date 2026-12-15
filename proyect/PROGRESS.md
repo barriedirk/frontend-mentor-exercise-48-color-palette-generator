@@ -967,7 +967,7 @@ Decisiones:
 | Archivo | Qué hace |
 |---|---|
 | `molecules/Tooltip` | La píldora de ayuda: `label` + `shortcut` opcional; dueña del hover, el foco, Escape y del cierre controlado |
-| `molecules/Tooltip/Tooltip.stories.tsx` | 11 stories; abierto con/sin atajo, lado derecho, hover, hoverable, foco + Escape, foco que sobrevive al puntero, touch, disabled, menú abierto y galería de lados |
+| `molecules/Tooltip/Tooltip.stories.tsx` | 12 stories; abierto con/sin atajo, lado derecho, borde del viewport, hover, hoverable, foco + Escape, foco que sobrevive al puntero, touch, disabled, menú abierto y galería de lados |
 
 El `Tooltip` (`90:2742`) es un componente suelto, no un set: propiedades
 `Label`, `Shortcut` y `Has shortcut`. Mide 25 de alto, padding 4/12, gap 8,
@@ -1017,11 +1017,20 @@ Decisiones:
   debajo y el de Dark preview 8px a la derecha; se normaliza a 8px, que es lo
   que usa el diseño junto al botón. `side` acepta `top | bottom | left |
   right`, por defecto `bottom`.
+- **La píldora se aparta del borde del viewport.** El ancla la centra, así que
+  cerca de un borde (el botón de Dark preview o cualquier control del header en
+  móvil) se salía de la página y abría scroll horizontal. `lib/tooltip.ts`
+  calcula un desplazamiento con 8px de margen y el componente lo aplica con
+  `--tooltip-shift` en `translate`, sin tocar el layout. Se mide con
+  `useLayoutEffect` en cada render (el header mueve el ancla al cambiar de
+  pestaña, sin `resize`) y también al redimensionar. Se mide **también cerrada**:
+  la píldora usa `visibility`, no `display`, y una cerrada fuera del viewport
+  ensanchaba el documento igual. 5 tests unitarios cubren el cálculo.
 - **Medida contra el `.fig` con `compare_image` (umbral 16):** **5.76 %**
   (1.13 no-texto, 4.63 texto). El no-texto son las esquinas del aro; el texto
   es antialias de glifos, con las cajas y las líneas en su sitio.
-- **11 stories:** `Default` (Undo + ⌘Z), `WithoutShortcut` (Dark preview),
-  `SideRight`, `HoverShows`, `StaysOpenWhileHovered`,
+- **12 stories:** `Default` (Undo + ⌘Z), `WithoutShortcut` (Dark preview),
+  `SideRight`, `NearViewportEdge`, `HoverShows`, `StaysOpenWhileHovered`,
   `FocusOutlivesThePointer`,
   `FocusShowsAndEscapeDismisses`, `TouchIgnored`, `DisabledTrigger`,
   `HiddenWhileMenuOpen` y `AllSides`.
@@ -1309,6 +1318,22 @@ cosa**:
   Preview —el único tramo—, y en móvil la pestaña Palette sigue siendo el sitio
   del código. `compare_image` con umbral 16: Desktop 0.66 %, Tablet 0.72 %
   (antes 26 %) y Mobile 0.73 %.
-- **Desborde horizontal preexistente en Preview a 375–390.** La `.tooltip__bubble`
-  del header queda fuera del viewport y deja ~102px de scroll horizontal. No
-  viene de la tira ni del rol; sigue pendiente y no se ha tocado en este cambio.
+- **Desborde horizontal de Preview a 375–390, resuelto.** La `.tooltip__bubble`
+  del header quedaba fuera del viewport y dejaba ~102px de scroll horizontal.
+  No venía de la tira ni del rol: era el ancla de Dark preview sin corregir
+  contra el borde. Ahora se mide y se desplaza (§6.12); `document.scrollWidth`
+  iguala el viewport de 320 a 1440 en Palette y en Preview.
+- **Contraste de la muestra en paletas duras, resuelto.** `HardPalette` usaba
+  `--_on-footer`/`--_on-action` = `--sample-page`, lo que daba 2.92:1 en los
+  enlaces del footer y dejaba la píldora inversa casi invisible. Ahora se usan
+  los roles calculados `--sample-on-buttons`/`--sample-on-footer` (con
+  `--sample-page` de reserva) y la píldora inversa se pinta con
+  `--sample-page` + `--sample-text`. Las 6 stories de `SamplePage` pasan axe
+  sin violaciones.
+- **Lint de las stories nuevas, resuelto.** `ColorInput` y `EditColorDialog`
+  llamaban a `useState` dentro de un `render` anónimo; ahora cada demo es un
+  componente con nombre. El aviso `react/refs` de `CopyPaletteMenu` se silencia
+  en la línea donde el callback todavía no lee la ref (solo la lee al abrirse),
+  y el `setState` en efecto de `EditColorDialog` desapareció usando `draft:
+  string | null` (`null` = sin editar) en vez de sincronizar el borrador con un
+  efecto.

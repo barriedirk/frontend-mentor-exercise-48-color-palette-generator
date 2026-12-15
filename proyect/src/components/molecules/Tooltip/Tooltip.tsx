@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import { clampTooltipShift } from "../../../lib/tooltip";
 import "./Tooltip.css";
 
 /**
@@ -84,10 +85,14 @@ export function Tooltip({
   side = "bottom",
   open,
   className,
+  style,
   children,
   ...rest
 }: TooltipProps) {
   const anchor = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+  const shiftRef = useRef(0);
+  const [shift, setShift] = useState(0);
   const [pointerInside, setPointerInside] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -125,6 +130,34 @@ export function Tooltip({
   const triggerDisabled = () =>
     Boolean(anchor.current?.querySelector(":disabled"));
 
+  /* The pill is tethered to its trigger, so near a viewport edge it hangs out
+     of the page. Measure the rendered pill and shift it back. A closed pill is
+     still laid out (visibility, not display), so it can widen the document
+     too: clamp it whether or not it is showing. The header can move a trigger
+     without a resize (switching tabs), so this re-measures on every render. */
+  const place = useCallback(() => {
+    const element = bubble.current;
+    if (!element) return;
+
+    const rect = element.getBoundingClientRect();
+    // The rect already includes the shift applied last time.
+    const baseLeft = rect.left - shiftRef.current;
+    const baseRight = rect.right - shiftRef.current;
+    const next = clampTooltipShift(baseLeft, baseRight, window.innerWidth);
+    shiftRef.current = next;
+    // oxlint-disable-next-line react/set-state-in-effect -- the rendered geometry is the external fact this state mirrors.
+    setShift(next);
+  }, []);
+
+  useLayoutEffect(() => {
+    place();
+  });
+
+  useEffect(() => {
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [place]);
+
   return (
     <span
       {...rest}
@@ -132,6 +165,12 @@ export function Tooltip({
       className={className ? `tooltip ${className}` : "tooltip"}
       data-side={side}
       data-open={isOpen || undefined}
+      style={
+        {
+          ...style,
+          "--tooltip-shift": `${shift}px`,
+        } as CSSProperties
+      }
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse" || triggerDisabled()) return;
         setDismissed(false);
@@ -162,7 +201,7 @@ export function Tooltip({
       {children}
 
       {/* Decorative by contract: the trigger already says these words. */}
-      <span className="tooltip__bubble" aria-hidden="true">
+      <span ref={bubble} className="tooltip__bubble" aria-hidden="true">
         <span className="tooltip__label">{label}</span>
         {shortcut && <kbd className="tooltip__shortcut">{shortcut}</kbd>}
       </span>

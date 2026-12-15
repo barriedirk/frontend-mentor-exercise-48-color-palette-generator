@@ -4,7 +4,6 @@ import preview from "../../../../.storybook/preview";
 import { ColorInput } from "./ColorInput";
 
 const meta = preview.meta({
-  title: "Atoms/ColorInput",
   component: ColorInput,
   args: {
     value: "#B6363F",
@@ -24,9 +23,18 @@ export default meta;
 
 export const Default = meta.story({});
 
+function ControlledDemo() {
+  const [value, setValue] = useState("#B6363F");
+  return (
+    <ColorInput
+      aria-label="Edit colour #B6363F"
+      value={value}
+      onChange={setValue}
+    />
+  );
+}
+
+/** The real use: the parent owns the value and the picker reports changes. */
 export const Controlled = meta.story({
-  render: () => {
-    const [value, setValue] = useState("#B6363F");
-    return <ColorInput aria-label="Edit colour #B6363F" value={value} onChange={setValue} />;
-  },
+  render: () => <ControlledDemo />,
 });

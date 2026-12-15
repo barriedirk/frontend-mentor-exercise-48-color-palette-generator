@@ -157,7 +157,7 @@ export function roleLabelsForStrip(palette: readonly string[], dark = false): Ro
   const used = new Set<number>();
   return palette.map((color) => {
     const n = normHex(color);
-    const idx = entries.findIndex(([_, v], i) => !used.has(i) && normHex(v) === n);
+    const idx = entries.findIndex(([, v], i) => !used.has(i) && normHex(v) === n);
     if (idx >= 0) {
       used.add(idx);
       return entries[idx]![0];

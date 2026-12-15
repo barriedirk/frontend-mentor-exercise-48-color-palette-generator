@@ -20,8 +20,8 @@
     --_card: var(--sample-cards);
     --_action: var(--sample-buttons);
     --_footer: var(--sample-footer);
-    --_on-action: var(--sample-page);
-    --_on-footer: var(--sample-page);
+    --_on-action: var(--sample-on-buttons, var(--sample-page));
+    --_on-footer: var(--sample-on-footer, var(--sample-page));
 
     container: sample-page / inline-size;
     display: block;
@@ -96,8 +96,8 @@
   }
 
   .sample-page__pill--inverse {
-    background: var(--_on-footer);
-    color: var(--sample-on-footer, var(--sample-text));
+    background: var(--sample-page);
+    color: var(--sample-text);
     padding-inline: 24px;
     font-size: 19px;
     line-height: 1.5;
