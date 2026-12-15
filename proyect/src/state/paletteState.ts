@@ -93,7 +93,14 @@ export function reducer(state: AppState, action: AppAction): AppState {
       const mode = state.selectedMode;
       const allLocked = state.locks.every(Boolean);
       if (allLocked) {
-        return { ...state, toast: { message: "Unlock a colour to generate a new one.", tone: "failure", key: Date.now() } };
+        return {
+          ...state,
+          toast: {
+            message: "All five colours are locked. Unlock one to get new colours.",
+            tone: "failure",
+            key: Date.now(),
+          },
+        };
       }
       const next = regeneratePalette(state.history.present, state.locks, mode);
       const history = pushHistory(state.history, next);

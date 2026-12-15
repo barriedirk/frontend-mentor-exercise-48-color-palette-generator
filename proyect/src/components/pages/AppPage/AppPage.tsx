@@ -5,6 +5,7 @@ import { formatCssVariables, formatHexList } from "../../../lib/palette";
 import { buildShareLink } from "../../../lib/url";
 import { rolesFor, ROLE_LABELS } from "../../../lib/palette/roles";
 import { pickTextColor } from "../../../lib/color";
+import { copyText } from "../../../lib/clipboard";
 import { Button } from "../../atoms/Button/Button";
 import { Icon } from "../../atoms/Icon/Icon";
 import { Toast } from "../../molecules/Toast/Toast";
@@ -29,8 +30,11 @@ export function AppPage() {
   const canUndo = selectCanUndo(state);
   const canRedo = selectCanRedo(state);
   const timerRef = useRef<number | undefined>(undefined);
+  const copyFeedbackTimerRef = useRef<number | undefined>(undefined);
   /** The mode under the pointer or focus, previewed in the caption (spec §Palette type). */
   const [previewMode, setPreviewMode] = useState<PaletteModeId | null>(null);
+  /** Hex of the color showing the "Copied" tick (clears after 1.2s, spec). */
+  const [copiedColor, setCopiedColor] = useState<string | null>(null);
 
   const options = useMemo<CopyPaletteOption[]>(
     () => [
@@ -64,6 +68,8 @@ export function AppPage() {
     }, 1600);
     return () => window.clearTimeout(timerRef.current);
   }, [state.toast, dispatch]);
+
+  useEffect(() => () => window.clearTimeout(copyFeedbackTimerRef.current), []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -113,13 +119,20 @@ export function AppPage() {
 
   /** The strip, the roles row and the palette share one clipboard path. */
   const copyColor = async (color: string) => {
-    const ok = await navigator.clipboard
-      ?.writeText(color)
-      .then(() => true, () => false);
-    showToast(
-      ok ? `Copied ${color}` : "Could not copy to clipboard.",
-      ok ? "success" : "failure",
-    );
+    const normalized = color.toUpperCase();
+    const ok = await copyText(normalized);
+    if (ok) {
+      // The tick lives for 1.2s; a newer copy replaces it (spec).
+      setCopiedColor(normalized);
+      window.clearTimeout(copyFeedbackTimerRef.current);
+      copyFeedbackTimerRef.current = window.setTimeout(() => {
+        setCopiedColor((current) => (current === normalized ? null : current));
+      }, 1200);
+      showToast(`Copied ${normalized}`, "success");
+    } else {
+      // Refusal: no tick, and the message names the color (spec).
+      showToast(`Couldn't copy ${normalized}. Try again.`, "failure");
+    }
   };
 
   return (
@@ -140,10 +153,14 @@ export function AppPage() {
             options={options}
             layout="menu"
             onCopyResult={(option, ok) => {
-              showToast(
-                ok ? `${option.format} copied.` : "Could not copy to clipboard.",
-                ok ? "success" : "failure",
-              );
+              const message = ok
+                ? option.id === "variables"
+                  ? "Copied as CSS variables"
+                  : option.id === "hex"
+                    ? "Copied as hex codes"
+                    : "Copied a link to this palette"
+                : "Couldn't copy the palette. Try again.";
+              showToast(message, ok ? "success" : "failure");
             }}
             actions={({ close, announce }) => (
               <CopyPaletteFileActions
@@ -171,6 +188,7 @@ export function AppPage() {
                 ink={pickTextColor(color, "#FFFFFF", "#000000") === "#FFFFFF" ? "light" : "dark"}
                 context="palette"
                 locked={state.locks[index] ?? false}
+                copied={copiedColor === color.toUpperCase()}
                 onToggleLock={() => dispatch({ type: "toggle-lock", index })}
                 onCopy={() => copyColor(color)}
               />
@@ -187,6 +205,7 @@ export function AppPage() {
                     ink={pickTextColor(color, "#FFFFFF", "#000000") === "#FFFFFF" ? "light" : "dark"}
                     context="preview"
                     locked={state.locks[index] ?? false}
+                    copied={copiedColor === color.toUpperCase()}
                     onToggleLock={() => dispatch({ type: "toggle-lock", index })}
                     onCopy={() => copyColor(color)}
                   />
