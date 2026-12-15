@@ -168,6 +168,7 @@
     /* 14/20.3 on tablet, where the caption shares a row with Generate. */
     .app-page__caption {
       grid-area: caption;
+      align-self: center;
       font-size: var(--text-body-sm);
       line-height: var(--leading-body-sm);
     }

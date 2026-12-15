@@ -28,6 +28,8 @@ export function PaletteTypeCaption({
   size = "md",
   className,
 }: PaletteTypeCaptionProps) {
+  const showName = mode.id !== selected;
+
   return (
     <div
       className={
@@ -36,14 +38,23 @@ export function PaletteTypeCaption({
       data-size={size}
       aria-hidden="true"
     >
-      {mode.id !== selected && (
-        <span className="palette-type-caption__name">{mode.name}</span>
-      )}
-      {pending && (
-        <span className="palette-type-caption__pending">
-          Press Generate to use it
-        </span>
-      )}
+      {/* Keep the name and the pending hint in the flow. Showing/hiding them on
+          hover or on arrow-key selection used to change the caption height and
+          make the 5-row palette column "jump". */}
+      <span
+        className="palette-type-caption__name"
+        aria-hidden={showName ? undefined : "true"}
+        style={{ visibility: showName ? "visible" : "hidden" }}
+      >
+        {showName ? mode.name : "\u00A0"}
+      </span>
+      <span
+        className="palette-type-caption__pending"
+        aria-hidden={pending ? undefined : "true"}
+        style={{ visibility: pending ? "visible" : "hidden" }}
+      >
+        Press Generate to use it
+      </span>
       <span className="palette-type-caption__description">
         {mode.description}
       </span>
