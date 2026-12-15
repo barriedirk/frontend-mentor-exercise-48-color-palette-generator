@@ -88,23 +88,47 @@
     border-radius: 12px;
   }
 
+  /* The controls follow the four compositions Figma draws, written as grid
+     areas so the caption and Generate stay one element across all of them:
+
+       desktop ≥1200  five label modes | caption | one palette column (19:367)
+       tablet 720–1199  five cells over caption + Generate (19:653)
+       phone ≤719     trigger | Generate, one row (20:1403)
+       rail  landscape  trigger / Generate / caption down the right (181:14725)
+
+     On desktop the row lines up with the palette: the label group keeps its
+     fixed 530.4, the caption takes the two middle columns and Generate the
+     fifth, so the button sits under the last colour at 259.2. The smaller
+     compositions have no columns to line up with and use their own rows. */
   .app-page__controls {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    min-block-size: 72px;
+    display: grid;
+    grid-template-columns:
+      530px
+      minmax(0, 1fr)
+      calc((100% - 4 * var(--spacing-150)) / 5);
+    align-items: center;
+    gap: var(--spacing-150);
   }
 
-  .app-page__type-desktop {
-    display: flex;
-    align-items: flex-end;
-    gap: 24px;
-    min-inline-size: 0;
+  .app-page__types--label {
+    grid-column: 1;
   }
 
-  .app-page__type-mobile {
+  /* One palette type at a time: the Figma Size axis is a prop, so each
+     composition mounts its own radio group and the page shows the one that
+     applies. Displayed none means the hidden groups are not exposed either. */
+  .app-page__types--cell,
+  .app-page__types--column,
+  .app-page__types--landscape {
     display: none;
+  }
+
+  .app-page__caption {
+    grid-column: 2;
+  }
+
+  .app-page__generate {
+    grid-column: 3;
   }
 
   .app-page__toast-area {
@@ -117,12 +141,82 @@
     z-index: 50;
   }
 
-  @media (max-width: 900px) {
-    .app-page__type-desktop {
+  /* ── Tablet: five cells over the caption and Generate ─────────────── */
+  @media (max-width: 1199px) {
+    .app-page__controls {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "types types"
+        "caption generate";
+      column-gap: var(--spacing-100);
+      row-gap: var(--spacing-100);
+
+      /* The `Controls` frame's own 8px; the page gap already separates it
+         from the colours. */
+      padding-block: var(--spacing-100);
+    }
+
+    .app-page__types--label {
       display: none;
     }
-    .app-page__type-mobile {
+
+    .app-page__types--cell {
       display: block;
+      grid-area: types;
+    }
+
+    /* 14/20.3 on tablet, where the caption shares a row with Generate. */
+    .app-page__caption {
+      grid-area: caption;
+      font-size: var(--text-body-sm);
+      line-height: var(--leading-body-sm);
+    }
+
+    .app-page__generate {
+      grid-area: generate;
+      justify-self: end;
+    }
+
+    /* The compact Generate: 20px of padding instead of the desktop 32, and no
+       Space chip. The shortcut itself keeps working at every width. */
+    .app-page__controls > .button[data-variant="primary"][data-size="lg"] {
+      padding-inline: var(--spacing-250);
+    }
+
+    .app-page__generate .button__shortcut {
+      display: none;
+    }
+  }
+
+  /* ── Phone: trigger and Generate in one row ───────────────────────── */
+  /* 720 is where five cells stop fitting: at 704 they are the design's 137.6,
+     and the widest label plus its 24px of padding asks for ~123 each. */
+  @media (max-width: 719px) {
+    .app-page__controls {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "types generate";
+      gap: var(--spacing-100);
+    }
+
+    .app-page__types--cell {
+      display: none;
+    }
+
+    .app-page__types--column {
+      display: block;
+      grid-area: types;
+    }
+
+    /* The button reserves 236 for the longest name; the row gives it whatever
+       Generate leaves, which is the design's 207 at 375. */
+    .app-page__types--column .palette-type-button {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+
+    /* No caption on the phone: the menu rows carry each mode's description. */
+    .app-page__caption {
+      display: none;
     }
   }
 
@@ -147,16 +241,6 @@
     .app-page__role-labels {
       gap: 8px;
     }
-
-    .app-page__controls {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .app-page__controls > .button {
-      width: 100%;
-      justify-content: center;
-    }
   }
 
   /* The design's phone strip is 56 tall, but only once its cells are compact
@@ -167,6 +251,85 @@
   @media (max-width: 555px) {
     .app-page__preview-strip {
       block-size: 56px;
+    }
+  }
+
+  /* ── Landscape phone: the controls become a column at the right ───── */
+  /* 181:14623 puts the header across the top and the body in two tracks: the
+     colours (451) and a 176 controls column; the trigger, Generate and the
+     caption stack in it. The 500px height and 900px width caps keep a short
+     desktop window out of a composition the design only draws for a turned
+     phone; 844 × 390 is the widest one the challenge targets. */
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) {
+    .app-page {
+      grid-template-areas:
+        "header header"
+        "main controls";
+      grid-template-columns: minmax(0, 1fr) 176px;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: var(--spacing-200);
+      padding: 20px 12px 12px;
+    }
+
+    .app-page > .header {
+      grid-area: header;
+    }
+
+    .app-page__main {
+      grid-area: main;
+    }
+
+    .app-page__controls {
+      grid-area: controls;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "types"
+        "generate"
+        "caption";
+      grid-template-rows: auto auto minmax(0, 1fr);
+      align-content: start;
+
+      /* The rail stacks from the top; the caption starts right under Generate
+         rather than centring in the space that is left. */
+      align-items: start;
+      row-gap: var(--spacing-150);
+      padding-block: 0;
+    }
+
+    .app-page__types--label,
+    .app-page__types--cell,
+    .app-page__types--column {
+      display: none;
+    }
+
+    .app-page__types--landscape {
+      display: block;
+      grid-area: types;
+    }
+
+    .app-page__caption {
+      display: flex;
+      grid-area: caption;
+    }
+
+    .app-page__generate {
+      grid-area: generate;
+      justify-self: stretch;
+    }
+
+    /* The landscape frame uses the phone's 8px between the rows. */
+    .app-page__colors,
+    .app-page__preview-strip,
+    .app-page__role-labels {
+      gap: 8px;
+    }
+
+    /* The landscape rows are 51px in Figma (287px body, 5 rows, 8px gaps).
+       The default row padding is 12px block, which makes a 64px-min row and
+       pushes the page past the 375px frame. Trim the block padding so the
+       rows can compress to the design's size while the 40px lock still fits. */
+    .app-page__colors > .swatch .swatch__body {
+      padding-block: var(--spacing-050);
     }
   }
 }

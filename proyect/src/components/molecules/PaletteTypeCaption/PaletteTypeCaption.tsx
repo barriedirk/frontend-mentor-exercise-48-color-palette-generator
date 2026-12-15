@@ -10,6 +10,7 @@ export interface PaletteTypeCaptionProps {
   pending?: boolean;
   /** `md` beside the desktop group, `sm` on tablet. */
   size?: "md" | "sm";
+  className?: string;
 }
 
 /**
@@ -25,9 +26,16 @@ export function PaletteTypeCaption({
   selected,
   pending = false,
   size = "md",
+  className,
 }: PaletteTypeCaptionProps) {
   return (
-    <div className="palette-type-caption" data-size={size} aria-hidden="true">
+    <div
+      className={
+        className ? `palette-type-caption ${className}` : "palette-type-caption"
+      }
+      data-size={size}
+      aria-hidden="true"
+    >
       {mode.id !== selected && (
         <span className="palette-type-caption__name">{mode.name}</span>
       )}

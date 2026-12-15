@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PALETTE_MODES } from "../../../lib/paletteModes";
+import type { PaletteModeId } from "../../../lib/paletteModes";
 import { formatCssVariables, formatHexList } from "../../../lib/palette";
 import { buildShareLink } from "../../../lib/url";
 import { rolesFor, ROLE_LABELS } from "../../../lib/palette/roles";
@@ -28,6 +29,8 @@ export function AppPage() {
   const canUndo = selectCanUndo(state);
   const canRedo = selectCanRedo(state);
   const timerRef = useRef<number | undefined>(undefined);
+  /** The mode under the pointer or focus, previewed in the caption (spec §Palette type). */
+  const [previewMode, setPreviewMode] = useState<PaletteModeId | null>(null);
 
   const options = useMemo<CopyPaletteOption[]>(
     () => [
@@ -64,6 +67,21 @@ export function AppPage() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Space pours a new palette from anywhere on the page, except when a
+      // control that Space itself operates has focus (interaction spec). The
+      // `repeat` guard is the spec's "holding Space generates once".
+      if (e.key === " " && !e.repeat) {
+        const target = e.target instanceof Element ? e.target : null;
+        const control = target?.closest(
+          "button, a[href], input, select, textarea, summary, [contenteditable='true']",
+        );
+        if (!control) {
+          e.preventDefault();
+          dispatch({ type: "generate" });
+        }
+        return;
+      }
+
       const mod = e.metaKey || e.ctrlKey;
       if (!mod) return;
       const key = e.key.toLowerCase();
@@ -81,6 +99,13 @@ export function AppPage() {
 
   const roles = rolesFor(palette.colors, state.view === "preview" && state.darkPreview);
   const selectedMode = PALETTE_MODES.find((m) => m.id === state.selectedMode) ?? PALETTE_MODES[0]!;
+  /* The caption describes the mode under the pointer/focus, or the picked one.
+     Its `selected` is the picked mode: a preview of a different one leads with
+     that name, and a picked mode stays nameless while it waits for Generate. */
+  const previewedMode = previewMode
+    ? PALETTE_MODES.find((mode) => mode.id === previewMode)
+    : undefined;
+  const captionMode = previewedMode ?? selectedMode;
 
   const showToast = (message: string, tone: "success" | "failure") => {
     dispatch({ type: "show-toast", message, tone });
@@ -192,17 +217,29 @@ export function AppPage() {
         )}
       </main>
 
-      <div className="app-page__controls" aria-label="Palette controls">
-        <div className="app-page__type-desktop">
+      <div className="app-page__controls" role="group" aria-label="Palette controls">
+        {/* The palette type is mounted once per composition: its Figma Size
+            axis is a prop, not something CSS can infer from the width. The
+            page's stylesheet shows exactly one of these at a time. */}
+        <div className="app-page__types app-page__types--label">
           <PaletteTypePicker
             modes={PALETTE_MODES}
             value={state.selectedMode}
             onChange={(mode) => dispatch({ type: "select-mode", mode })}
+            onPreview={setPreviewMode}
             layout="label"
           />
-          <PaletteTypeCaption mode={selectedMode} selected={state.history.present.mode} pending={state.pendingMode} />
         </div>
-        <div className="app-page__type-mobile">
+        <div className="app-page__types app-page__types--cell">
+          <PaletteTypePicker
+            modes={PALETTE_MODES}
+            value={state.selectedMode}
+            onChange={(mode) => dispatch({ type: "select-mode", mode })}
+            onPreview={setPreviewMode}
+            layout="cell"
+          />
+        </div>
+        <div className="app-page__types app-page__types--column">
           <PaletteTypeMenu
             modes={PALETTE_MODES}
             value={state.selectedMode}
@@ -211,8 +248,28 @@ export function AppPage() {
             layout="column"
           />
         </div>
+        <div className="app-page__types app-page__types--landscape">
+          <PaletteTypeMenu
+            modes={PALETTE_MODES}
+            value={state.selectedMode}
+            onChange={(mode) => dispatch({ type: "select-mode", mode })}
+            pending={state.pendingMode}
+            layout="landscape"
+          />
+        </div>
+
+        <PaletteTypeCaption
+          className="app-page__caption"
+          mode={captionMode}
+          selected={state.selectedMode}
+          pending={state.pendingMode}
+        />
+
         <Button
+          className="app-page__generate"
           variant="primary"
+          size="lg"
+          shortcut="Space"
           icon={<Icon name="generate" />}
           onClick={() => dispatch({ type: "generate" })}
         >
