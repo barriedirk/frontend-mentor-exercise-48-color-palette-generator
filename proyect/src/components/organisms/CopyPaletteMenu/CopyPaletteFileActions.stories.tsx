@@ -10,6 +10,7 @@ const meta = preview.meta({
     getEntries: () => [],
     onImport: fn(),
     onOpenRecent: fn(),
+    onOpenScales: fn(),
     onMessage: fn(),
     close: fn(),
   },
@@ -48,6 +49,7 @@ export const WithoutOptionalRows = meta.story({
   args: {
     designMarkdown: undefined,
     onOpenRecent: undefined,
+    onOpenScales: undefined,
   },
   play: async ({ canvas }) => {
     await expect(
@@ -55,6 +57,9 @@ export const WithoutOptionalRows = meta.story({
     ).toBeNull();
     await expect(
       canvas.queryByRole("button", { name: /Recent palettes/ }),
+    ).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: /View colour scales/ }),
     ).toBeNull();
     await expect(
       canvas.getByRole("button", { name: /Download JSON/ }),

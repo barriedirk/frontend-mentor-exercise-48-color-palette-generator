@@ -37,6 +37,7 @@ tenga que releer el diseño.
 | Pantalla `Palette` (desktop) | ⏳ |
 | Pantalla `Preview` / Sample page | ✅ |
 | Paletas recientes + export `DESIGN.md` (ideas del README) | ✅ |
+| Escala 50–950: función, export CSS, `DESIGN.md` y explorador | ✅ |
 | Variantes tablet / mobile | ⏳ |
 
 ## 2. Stack
@@ -1321,6 +1322,44 @@ extremos.
 - **Tests:** 3 nuevos de `formatScaleCssVariables` (55 líneas, 500 exacto,
   determinismo) y 1 de `DESIGN.md` (sección, fila 500 y 55 variables). Total:
   49 unitarios; las 10 stories del menú y sus chequeos de axe siguen pasando.
+
+### 6.21 Escala, capa 4: explorador 50–950 ✅
+
+| Archivo | Qué hace |
+|---|---|
+| `molecules/ScaleRow` | Un paso: número sobre el color, hex y copiar; toda la fila es un botón |
+| `organisms/ScalesDialog` | Diálogo modal con selector de color y los once pasos |
+| `CopyPaletteFileActions` | Fila "View colour scales" que abre el diálogo desde el menú |
+
+Decisiones:
+
+- **Se entra desde Copy palette**, junto a "Tints and shades", en vez de añadir
+  otro control a cada swatch: el swatch ya tiene lock, copiar y editar, y en
+  móvil no cabe un cuarto icono. El menú se cierra antes de abrir el diálogo,
+  así el foco vuelve al trigger y el modal lo recoge.
+- **Un color a la vez con `<select>` nativo.** Cinco escalas a la vez son 55
+  muestras y en 320px no caben sin scroll horizontal. El selector es HTML
+  nativo (teclado y lector de pantalla gratis) y la lista de once pasos es la
+  única zona con scroll; el título y Close quedan fijos.
+- **El nombre accesible sale del contenido**, como en `SwatchCopyHex`: un
+  "Copy step " oculto + el número visible + el hex visible. Un `aria-label`
+  producía `label-content-name-mismatch` en axe porque el número del chip no
+  formaba parte del texto visible del botón.
+- **La tinta del chip es blanco o negro, el que más contraste**, no los tokens
+  del tema: el chip puede ser cualquier color de la escala y el número es texto
+  pequeño, así que necesita 4.5:1. El máximo de blanco/negro siempre lo supera.
+- **El portapapeles sigue siendo de la página.** `ScaleRow` y `ScalesDialog` no
+  copian: reciben `onCopy` y `copiedColor`, así un fallo no puede pintar un
+  tick. El toast global aparece por encima del diálogo porque es un popover.
+- **`<dialog>` modal** con `closedby="any"`: foco atrapado, Escape y clic en el
+  backdrop, scroll del `body` bloqueado y foco devuelto al trigger. En 420px o
+  menos el diálogo usa `calc(100% - 16px)`; a 320×700 el cuerpo hace scroll y
+  no queda nada cortado.
+- **Stories:** 3 de `ScaleRow` (normal, copiado, paso claro) y 5 de
+  `ScalesDialog` (abierto, segundo color, copiar, tick, cancelar). Axe sin
+  violaciones.
+
+Queda la capa 5 (bloque `@theme` de Tailwind), opcional.
 
 ## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra

@@ -24,6 +24,7 @@ import { SamplePage } from "../../organisms/SamplePage/SamplePage";
 import { Swatch } from "../../molecules/Swatch/Swatch";
 import { EditColorDialog } from "../../molecules/EditColorDialog/EditColorDialog";
 import { RecentPalettesDialog } from "../../organisms/RecentPalettesDialog/RecentPalettesDialog";
+import { ScalesDialog } from "../../organisms/ScalesDialog/ScalesDialog";
 import { useAppDispatch, useAppState } from "../../../state/AppContext";
 import { selectCanRedo, selectCanUndo, selectPalette } from "../../../state/paletteState";
 import type { ViewId } from "../../../state/paletteState";
@@ -57,6 +58,8 @@ export function AppPage() {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   /** Whether the recent-palettes drawer is open. */
   const [recentOpen, setRecentOpen] = useState(false);
+  /** Whether the 50–950 explorer is open. */
+  const [scalesOpen, setScalesOpen] = useState(false);
 
   const scales = useMemo(() => scalesFor(palette.colors), [palette.colors]);
   const options = useMemo<CopyPaletteOption[]>(
@@ -220,6 +223,7 @@ export function AppPage() {
               <CopyPaletteFileActions
                 designMarkdown={designMarkdown}
                 onOpenRecent={() => setRecentOpen(true)}
+                onOpenScales={() => setScalesOpen(true)}
                 onImport={(entries, first) => {
                   dispatch({ type: "import-palettes", entries, first });
                 }}
@@ -363,6 +367,15 @@ export function AppPage() {
           dispatch({ type: "set-color", index: editingIndex, hex });
           setEditingIndex(null);
         }}
+      />
+
+      <ScalesDialog
+        colors={palette.colors}
+        scales={scales}
+        open={scalesOpen}
+        onClose={() => setScalesOpen(false)}
+        onCopy={copyColor}
+        copiedColor={copiedColor}
       />
 
       <RecentPalettesDialog

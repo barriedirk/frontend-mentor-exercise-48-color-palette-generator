@@ -14,6 +14,8 @@ export interface CopyPaletteFileActionsProps {
   onImport?: (entries: PaletteFileEntry[], first: PaletteFileEntry) => void;
   /** Opens the recent-palettes drawer. The row is left out when absent. */
   onOpenRecent?: () => void;
+  /** Opens the 50–950 explorer. The row is left out when absent. */
+  onOpenScales?: () => void;
   /** Called with a message for the page toast / menu feedback. */
   onMessage?: (message: string) => void;
   /** Close the menu (used after download or successful import). */
@@ -25,6 +27,7 @@ export function CopyPaletteFileActions({
   designMarkdown,
   onImport,
   onOpenRecent,
+  onOpenScales,
   onMessage,
   close,
 }: CopyPaletteFileActionsProps) {
@@ -49,6 +52,11 @@ export function CopyPaletteFileActions({
     // replaces with its own first control.
     close?.();
     onOpenRecent?.();
+  };
+
+  const handleScales = () => {
+    close?.();
+    onOpenScales?.();
   };
 
   const handleImportClick = () => {
@@ -82,6 +90,13 @@ export function CopyPaletteFileActions({
 
   return (
     <>
+      {onOpenScales ? (
+        <CopyOption
+          format="View colour scales"
+          preview="11 steps per colour, 50–950"
+          onClick={handleScales}
+        />
+      ) : null}
       <CopyOption
         format="Download JSON"
         preview="Save all generated palettes as a file"

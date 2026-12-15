@@ -1,0 +1,98 @@
+@layer components {
+  .scales-dialog {
+    inline-size: min(440px, calc(100% - 32px));
+    max-block-size: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--corner-radius-20);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .scales-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .scales-dialog__panel {
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(100dvh - 34px);
+  }
+
+  .scales-dialog__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-150);
+    padding: var(--spacing-200) var(--spacing-200) var(--spacing-100);
+  }
+
+  .scales-dialog__title {
+    margin: 0;
+    font-size: var(--text-heading-s);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-heading-s);
+  }
+
+  /* Only the body scrolls: the title and Close stay visible. */
+  .scales-dialog__body {
+    min-block-size: 0;
+    padding: 0 var(--spacing-200) var(--spacing-200);
+    overflow-y: auto;
+  }
+
+  .scales-dialog__picker {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-150);
+    margin-block-end: var(--spacing-100);
+  }
+
+  .scales-dialog__label {
+    font-size: var(--text-body-sm);
+    font-weight: var(--type-weight-semibold);
+    line-height: var(--leading-body-sm);
+  }
+
+  .scales-dialog__select {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 40px;
+    padding-inline: var(--spacing-150);
+    border: 1px solid var(--color-border);
+    border-radius: var(--corner-radius-8);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--type-family-sans);
+    font-size: var(--text-body-sm);
+  }
+
+  .scales-dialog__hint {
+    margin: 0 0 var(--spacing-100);
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+
+  .scales-dialog__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-050);
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 420px) {
+    .scales-dialog {
+      inline-size: calc(100% - 16px);
+      max-block-size: calc(100dvh - 16px);
+    }
+
+    .scales-dialog__panel {
+      max-block-size: calc(100dvh - 18px);
+    }
+  }
+}

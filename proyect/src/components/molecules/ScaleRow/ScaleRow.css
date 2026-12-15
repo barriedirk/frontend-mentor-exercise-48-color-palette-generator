@@ -1,0 +1,67 @@
+@layer components {
+  .scale-row {
+    list-style: none;
+  }
+
+  .scale-row__button {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-150);
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: var(--spacing-050);
+    border: 0;
+    border-radius: var(--corner-radius-12);
+    background: transparent;
+    color: var(--color-text);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .scale-row__button:hover {
+    background: var(--color-surface-alt);
+  }
+
+  .scale-row__chip {
+    display: grid;
+    place-items: center;
+    block-size: 40px;
+    border: 1px solid var(--color-swatch-edge);
+    border-radius: var(--corner-radius-8);
+    font-size: var(--text-caption);
+    font-weight: var(--type-weight-bold);
+    line-height: var(--leading-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale-row__hex {
+    overflow: hidden;
+    font-family: var(--type-family-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--type-weight-semibold);
+    line-height: var(--leading-body-sm);
+    letter-spacing: var(--tracking-wide);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .scale-row__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--corner-radius-full);
+    color: var(--color-text-muted);
+  }
+
+  .scale-row__button:hover .scale-row__icon {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  /* The tick uses the same green the palette type uses for a pending choice. */
+  .scale-row__button[data-copied] .scale-row__icon {
+    color: var(--color-pending);
+  }
+}
