@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from "react";
+import { Icon } from "../../atoms/Icon/Icon";
 import { SwatchCopyHex } from "../SwatchCopyHex/SwatchCopyHex";
 import { SwatchLock } from "../SwatchLock/SwatchLock";
 import "./Swatch.css";
@@ -40,6 +41,8 @@ export interface SwatchProps
   onToggleLock?: () => void;
   /** Ask the page to copy this colour; the swatch never touches the clipboard. */
   onCopy?: () => void;
+  /** Ask the page to edit this colour (opens the edit dialog). */
+  onEdit?: () => void;
 }
 
 /**
@@ -70,6 +73,7 @@ export function Swatch({
   copied = false,
   onToggleLock,
   onCopy,
+  onEdit,
   className,
   style,
   ...rest
@@ -104,6 +108,17 @@ export function Swatch({
           showIcon={context === "palette"}
           onClick={onCopy}
         />
+        {context === "palette" && onEdit ? (
+          <button
+            type="button"
+            className="swatch__edit"
+            aria-label={`Edit #${hex}`}
+            aria-haspopup="dialog"
+            onClick={onEdit}
+          >
+            <Icon name="edit" />
+          </button>
+        ) : null}
       </div>
     </div>
   );

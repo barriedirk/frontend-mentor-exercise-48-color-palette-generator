@@ -42,6 +42,7 @@ export type AppAction =
   | { type: "select-mode"; mode: PaletteModeId }
   | { type: "generate" }
   | { type: "toggle-lock"; index: number }
+  | { type: "set-color"; index: number; hex: string }
   | { type: "undo" }
   | { type: "redo" }
   | { type: "show-toast"; message: string; tone: "success" | "failure" }
@@ -147,6 +148,24 @@ export function reducer(state: AppState, action: AppAction): AppState {
     case "toggle-lock": {
       const locks = state.locks.map((v, i) => (i === action.index ? !v : v)) as AppState["locks"];
       return { ...state, locks };
+    }
+    case "set-color": {
+      const { index, hex } = action;
+      if (index < 0 || index > 4) return state;
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+      if (!m || !m[1]) return state;
+      const nextHex = `#${m[1].toUpperCase()}`;
+      if (state.history.present.colors[index] === nextHex) return state;
+      const colors = state.history.present.colors.map((c, i) =>
+        i === index ? nextHex : c,
+      ) as Palette["colors"];
+      const next: Palette = { ...state.history.present, colors };
+      const history = pushHistory(state.history, next);
+      const log = appendPaletteLog(state.log, makeEntry(next));
+      return announce(
+        { ...state, history, log, toast: null },
+        `Colour ${index + 1} set to ${nextHex}.`,
+      );
     }
     case "undo": {
       if (!canUndo(state.history)) return state;

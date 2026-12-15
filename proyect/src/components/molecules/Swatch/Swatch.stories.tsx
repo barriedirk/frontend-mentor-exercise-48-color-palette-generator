@@ -209,18 +209,22 @@ export const Actions = meta.story({
 });
 
 /**
- * The spec's order is Lock, then its code. The DOM keeps that order in every
- * layout, so the tab sequence is the same at each breakpoint.
+ * Tab order: Lock, then code, then Edit (palette only). The DOM keeps this
+ * order in every layout, so the tab sequence is stable across breakpoints.
  */
 export const TabOrder = meta.story({
   decorators: [frame("column")],
+  args: { onEdit: fn() },
   play: async ({ canvas, userEvent }) => {
     const lock = canvas.getByRole("button", { name: "Lock #EEE8DF" });
     const hex = canvas.getByRole("button", { name: "Copy #EEE8DF" });
+    const edit = canvas.getByRole("button", { name: "Edit #EEE8DF" });
 
     lock.focus();
     await userEvent.tab();
     await expect(hex).toHaveFocus();
+    await userEvent.tab();
+    await expect(edit).toHaveFocus();
   },
 });
 

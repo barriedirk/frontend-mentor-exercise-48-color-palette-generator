@@ -6,6 +6,7 @@ import IconCheck from "../../../assets/images/icon-check.svg?react";
 import IconChevronUp from "../../../assets/images/icon-chevron-up.svg?react";
 import IconCopy from "../../../assets/images/icon-copy.svg?react";
 import IconCopyAll from "../../../assets/images/icon-copy-all.svg?react";
+import IconEdit from "../../../assets/images/icon-edit.svg?react";
 import IconGenerate from "../../../assets/images/icon-generate.svg?react";
 import IconLockClosed from "../../../assets/images/icon-lock-closed.svg?react";
 import IconLockOpen from "../../../assets/images/icon-lock-open.svg?react";
@@ -35,6 +36,7 @@ const ICONS = {
   "chevron-up": { Glyph: IconChevronUp, size: 20 },
   copy: { Glyph: IconCopy, size: 20 },
   "copy-all": { Glyph: IconCopyAll, size: 20 },
+  edit: { Glyph: IconEdit, size: 20 },
   generate: { Glyph: IconGenerate, size: 20 },
   "lock-closed": { Glyph: IconLockClosed, size: 20 },
   "lock-open": { Glyph: IconLockOpen, size: 20 },

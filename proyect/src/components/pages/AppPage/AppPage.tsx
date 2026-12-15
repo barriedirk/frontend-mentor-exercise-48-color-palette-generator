@@ -18,6 +18,7 @@ import { PaletteTypeMenu } from "../../organisms/PaletteTypeMenu/PaletteTypeMenu
 import { PaletteTypePicker } from "../../organisms/PaletteTypePicker/PaletteTypePicker";
 import { SamplePage } from "../../organisms/SamplePage/SamplePage";
 import { Swatch } from "../../molecules/Swatch/Swatch";
+import { EditColorDialog } from "../../molecules/EditColorDialog/EditColorDialog";
 import { useAppDispatch, useAppState } from "../../../state/AppContext";
 import { selectCanRedo, selectCanUndo, selectPalette } from "../../../state/paletteState";
 import type { CopyPaletteOption } from "../../organisms/CopyPaletteMenu/CopyPaletteMenu";
@@ -35,6 +36,8 @@ export function AppPage() {
   const [previewMode, setPreviewMode] = useState<PaletteModeId | null>(null);
   /** Hex of the color showing the "Copied" tick (clears after 1.2s, spec). */
   const [copiedColor, setCopiedColor] = useState<string | null>(null);
+  /** Index of the swatch being edited (opens EditColorDialog). */
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
   const options = useMemo<CopyPaletteOption[]>(
     () => [
@@ -193,6 +196,7 @@ export function AppPage() {
                 copied={copiedColor === color.toUpperCase()}
                 onToggleLock={() => dispatch({ type: "toggle-lock", index })}
                 onCopy={() => copyColor(color)}
+                onEdit={() => setEditingIndex(index)}
               />
             ))}
           </section>
@@ -297,6 +301,18 @@ export function AppPage() {
           Generate
         </Button>
       </div>
+
+      <EditColorDialog
+        colorNumber={(editingIndex ?? 0) + 1}
+        hex={editingIndex !== null ? (palette.colors[editingIndex] ?? "#000000") : "#000000"}
+        open={editingIndex !== null}
+        onClose={() => setEditingIndex(null)}
+        onSave={(hex) => {
+          if (editingIndex === null) return;
+          dispatch({ type: "set-color", index: editingIndex, hex });
+          setEditingIndex(null);
+        }}
+      />
 
       <div className="app-page__toast-area">
         <Toast

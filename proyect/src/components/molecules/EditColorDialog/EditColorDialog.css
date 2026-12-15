@@ -1,0 +1,43 @@
+@layer components {
+  .edit-color-dialog {
+    inline-size: min(360px, calc(100% - 32px));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--corner-radius-20);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .edit-color-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .edit-color-dialog__form {
+    display: grid;
+    gap: var(--spacing-150);
+    padding: var(--spacing-300);
+  }
+
+  .edit-color-dialog__title {
+    margin: 0;
+    font-size: var(--text-heading-s);
+    line-height: var(--leading-heading-s);
+    font-weight: var(--type-weight-bold);
+  }
+
+  .edit-color-dialog__value {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--text-body);
+    color: var(--color-text-muted);
+  }
+
+  .edit-color-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-100);
+    margin-block-start: var(--spacing-100);
+  }
+}
