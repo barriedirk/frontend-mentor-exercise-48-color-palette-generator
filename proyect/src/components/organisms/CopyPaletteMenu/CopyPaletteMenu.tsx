@@ -8,7 +8,7 @@ import { Tooltip } from "../../molecules/Tooltip/Tooltip";
 import "./CopyPaletteMenu.css";
 
 /** The three clipboard payloads the design offers. */
-export type CopyPaletteOptionId = "variables" | "hex" | "link";
+export type CopyPaletteOptionId = "variables" | "hex" | "link" | "scales";
 
 export interface CopyPaletteOption {
   id: CopyPaletteOptionId;
@@ -74,8 +74,8 @@ export interface CopyPaletteMenuProps {
 const CLOSE_DELAY = 600;
 
 /**
- * The Copy palette menu: the header's disclosure and the three ways to copy
- * the palette.
+ * The Copy palette menu: the header's disclosure and the ways to copy the
+ * palette, from the five colours to their tint and shade scales.
  *
  * The trigger is the shared `Button` and the panel a native `popover="auto"`,
  * so the top layer, light dismiss, Escape and the focus return are the

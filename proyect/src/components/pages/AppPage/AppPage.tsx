@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { runViewTransition } from "../../../lib/viewTransition";
 import { PALETTE_MODES } from "../../../lib/paletteModes";
 import type { PaletteModeId } from "../../../lib/paletteModes";
 import { formatCssVariables, formatHexList } from "../../../lib/palette";
 import { buildDesignMarkdown } from "../../../lib/designMarkdown";
+import { formatScaleCssVariables, scalesFor } from "../../../lib/colorScale";
 import { buildShareLink } from "../../../lib/url";
 import { rolesFor, roleLabelsForStrip } from "../../../lib/palette/roles";
 import { pickTextColor } from "../../../lib/color";
@@ -23,8 +26,20 @@ import { EditColorDialog } from "../../molecules/EditColorDialog/EditColorDialog
 import { RecentPalettesDialog } from "../../organisms/RecentPalettesDialog/RecentPalettesDialog";
 import { useAppDispatch, useAppState } from "../../../state/AppContext";
 import { selectCanRedo, selectCanUndo, selectPalette } from "../../../state/paletteState";
-import type { CopyPaletteOption } from "../../organisms/CopyPaletteMenu/CopyPaletteMenu";
+import type { ViewId } from "../../../state/paletteState";
+import type {
+  CopyPaletteOption,
+  CopyPaletteOptionId,
+} from "../../organisms/CopyPaletteMenu/CopyPaletteMenu";
 import "./AppPage.css";
+
+/** What the page says after each copy option. */
+const COPY_MESSAGE: Record<CopyPaletteOptionId, string> = {
+  variables: "Copied as CSS variables",
+  hex: "Copied as hex codes",
+  link: "Copied a link to this palette",
+  scales: "Copied the colour scales",
+};
 
 export function AppPage() {
   const state = useAppState();
@@ -43,6 +58,7 @@ export function AppPage() {
   /** Whether the recent-palettes drawer is open. */
   const [recentOpen, setRecentOpen] = useState(false);
 
+  const scales = useMemo(() => scalesFor(palette.colors), [palette.colors]);
   const options = useMemo<CopyPaletteOption[]>(
     () => [
       {
@@ -63,8 +79,14 @@ export function AppPage() {
         preview: "Opens these exact colours",
         payload: buildShareLink(palette),
       },
+      {
+        id: "scales",
+        format: "Tints and shades",
+        preview: "--color-1-50 … --color-5-950",
+        payload: formatScaleCssVariables(scales),
+      },
     ],
-    [palette],
+    [palette, scales],
   );
 
   useEffect(() => {
@@ -113,8 +135,8 @@ export function AppPage() {
   const roles = rolesFor(palette.colors, state.view === "preview" && state.darkPreview);
   const selectedMode = PALETTE_MODES.find((m) => m.id === state.selectedMode) ?? PALETTE_MODES[0]!;
   const designMarkdown = useMemo(
-    () => buildDesignMarkdown(palette.colors, { mode: selectedMode.name }),
-    [palette.colors, selectedMode.name],
+    () => buildDesignMarkdown(palette.colors, { mode: selectedMode.name, scales }),
+    [palette.colors, selectedMode.name, scales],
   );
   /* The caption describes the mode under the pointer/focus, or the picked one.
      Its `selected` is the picked mode: a preview of a different one leads with
@@ -128,6 +150,29 @@ export function AppPage() {
     dispatch({ type: "show-toast", message, tone });
     // The visible toast is aria-hidden; the same message is announced politely.
     dispatch({ type: "announce", text: message });
+  };
+
+  /* The tab switch and the dark-preview toggle are the two changes that redraw
+     a whole region without moving the header. They go through a same-document
+     view transition when the browser supports it; the dispatch is synchronous
+     so the browser captures the new state before animating. */
+  const withViewTransition = (update: () => void, type: string) => {
+    runViewTransition(() => flushSync(update), { type });
+  };
+
+  const changeView = (view: ViewId) => {
+    if (view === state.view) return;
+    withViewTransition(
+      () => dispatch({ type: "set-view", view }),
+      view === "preview" ? "to-preview" : "to-palette",
+    );
+  };
+
+  const toggleDarkPreview = () => {
+    withViewTransition(
+      () => dispatch({ type: "toggle-dark-preview" }),
+      "dark-preview",
+    );
   };
 
   /** The strip, the roles row and the palette share one clipboard path. */
@@ -152,11 +197,11 @@ export function AppPage() {
     <div className="app-page" data-view={state.view} data-theme={state.theme}>
       <Header
         view={state.view}
-        onViewChange={(view) => dispatch({ type: "set-view", view })}
+        onViewChange={changeView}
         viewControls={{ palette: "palette-view", preview: "preview-view" }}
         showDarkPreview
         darkPreview={state.darkPreview}
-        onDarkPreviewChange={() => dispatch({ type: "toggle-dark-preview" })}
+        onDarkPreviewChange={toggleDarkPreview}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={() => dispatch({ type: "undo" })}
@@ -166,14 +211,10 @@ export function AppPage() {
             options={options}
             layout="menu"
             onCopyResult={(option, ok) => {
-              const message = ok
-                ? option.id === "variables"
-                  ? "Copied as CSS variables"
-                  : option.id === "hex"
-                    ? "Copied as hex codes"
-                    : "Copied a link to this palette"
-                : "Couldn't copy the palette. Try again.";
-              showToast(message, ok ? "success" : "failure");
+              showToast(
+                ok ? COPY_MESSAGE[option.id] : "Couldn't copy the palette. Try again.",
+                ok ? "success" : "failure",
+              );
             }}
             actions={({ close }) => (
               <CopyPaletteFileActions

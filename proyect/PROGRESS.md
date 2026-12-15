@@ -1237,6 +1237,91 @@ DESIGN.md** del menú de Copy palette, junto al JSON. No se añade un botón nue
 ni se toca el comportamiento pedido. `designMarkdown.test.ts` fija el formato,
 los roles y que ningún par quede por debajo de AA.
 
+### 6.18 View transitions ✅
+
+Solo dos cambios arrancan una transición: el cambio de pestaña
+(`Palette` ⇄ `Preview`) y el toggle de dark preview. El resto de la app no
+cambia de forma, así que no hay nada que animar.
+
+- `lib/viewTransition.ts` envuelve `document.startViewTransition` con dos
+  fallbacks: si el navegador no la soporta o `prefers-reduced-motion: reduce`
+  está activo, ejecuta el update una sola vez y ya. Como es mejora progresiva,
+  la página siempre llega a su estado final.
+- El dispatch va dentro de `flushSync` para que React haya pintado el estado
+  nuevo cuando el navegador toma la captura.
+- Las transiciones llevan tipo: `to-preview` / `to-palette` /
+  `dark-preview`. `AppPage.css` usa `:active-view-transition-type()` para
+  elegir la dirección: hacia Preview entra desde la derecha, hacia Palette
+  desde la izquierda. El toggle no tiene tipo y hace cross-fade.
+- `header` y `app-page__controls` tienen su propio `view-transition-name` y
+  animación `none`: se quedan quietos mientras el `main` se mueve. `root` no
+  se anima. El `main` entra opaco y el saliente se desvanece, así que el
+  cambio se lee como un desplazamiento, no como un doble render.
+- Con reduced motion no se llama a la API, así que tampoco hay animación CSS
+  que desactivar aparte de la regla global de `base.css`.
+- `viewTransition.test.ts` cubre los tres casos: sin soporte, con reduced
+  motion y con tipos.
+
+### 6.19 Escala 50–950, capa 1: la función pura ✅
+
+`lib/colorScale.ts` expande un color a los once pasos de la escala. La capa 1
+termina aquí: solo la regla y sus tests. El export y `DESIGN.md` están en
+§6.20; falta la UI para explorarlas.
+
+Decisiones y por qué:
+
+- **OKLCH, no HSL.** La luminosidad de OKLCH es perceptual y el hue no se
+  desplaza al mezclar con blanco o negro. A cambio hay que convertir sRGB →
+  linear → OKLab y volver, con un `gamut mapping` que reduce croma en vez de
+  recortar canales (recortar cambia el tono).
+- **El original es el paso 500 exacto.** Los demás pasos interpolan entre él y
+  casi blanco (`L = 0.99`) o casi negro (`L = 0.14`), con el mismo espaciado
+  alrededor del 500. Así la rampa es monótona en luminosidad y el color que
+  eligió el usuario se reconoce en el centro.
+- **El croma baja hacia los extremos** según una tabla (10 % en 50, 100 % en
+  500, 55 % en 950). Sin esa curva, el paso 50 sería un color saturado en vez
+  de un tinte, y el 950 no cabría en sRGB.
+- **Tope y suelo son fijos.** Si el origen ya es más claro que 0.99 o más
+  oscuro que 0.14, ese extremo se queda en el origen: la escala sigue siendo
+  monótona aunque su mitad clara u oscura se comprima. Es el coste de anclar
+  el 500.
+- **Es una función pura.** No toca estado ni almacenamiento; la UI derivará las
+  escalas cuando las necesite, así que no entran en el historial de undo.
+
+`colorScale.test.ts` fija: once pasos hex válidos, el 500 idéntico al origen,
+monotonía de luminosidad en siete colores, hue conservado en el tramo central,
+grises que siguen siendo grises, extremos sin salirse de sRGB (#FFFFFF,
+#000000, #FFFF00, #00FFFF), determinismo y contraste claro/oscuro en los
+extremos.
+
+### 6.20 Escala, capas 2 y 3: export CSS y DESIGN.md ✅
+
+- **Formato de export:** `formatScaleCssVariables(scales)` escribe un bloque
+  `:root` con 55 declaraciones, `--color-1-50 … --color-5-950`. Reutiliza el
+  contrato `--color-N` que ya usaba "copy as CSS variables" y añade el paso como
+  segundo sufijo, sin inventar otro esquema de nombres.
+- **Fila en Copy palette:** "Tints and shades", entre el link y las acciones de
+  archivo. Copia el bloque con el mismo flujo de tick/toast que las otras tres
+  opciones; el mensaje es "Copied the colour scales". `CopyPaletteOptionId`
+  ahora incluye `"scales"` y `AppPage` mapea los mensajes con un `Record`, en
+  vez de encadenar ternarios.
+- **DESIGN.md:** nueva sección "Tints and shades" con una tabla de 11 filas ×
+  5 columnas (los colores en columnas, los pasos en filas) y un bloque CSS con
+  las 55 custom properties. `buildDesignMarkdown` acepta `scales`
+  precalculadas para no derivarlas dos veces; si no se las pasan, las calcula.
+  El documento recuerda que el color original es el paso 500.
+- **Coste:** derivar las 5 escalas es una función pura y barata; `AppPage` las
+  memoriza una vez y las comparte entre el menú y el markdown, así que no se
+  recalculan en cada render ni entran en el historial de undo.
+- **El menú creció a ocho filas.** En pantallas bajas el panel ya podía
+  pasarse del borde inferior; ahora reserva 136px para la cabecera y su margen
+  y hace scroll interno (320×700 y 667×375). Además, por debajo de 360px se
+  ancla al gutter izquierdo en vez de al trigger, que lo dejaba empezando en
+  `x = -32`.
+- **Tests:** 3 nuevos de `formatScaleCssVariables` (55 líneas, 500 exacto,
+  determinismo) y 1 de `DESIGN.md` (sección, fila 500 y 55 variables). Total:
+  49 unitarios; las 10 stories del menú y sus chequeos de axe siguen pasando.
+
 ## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
 cosa**:
@@ -1247,6 +1332,8 @@ cosa**:
 - `--fellside-sun`, `--fellside-peak` → marca "Fellside" del Sample page.
 - `--color-1 … --color-5` → formato de salida de "copy as CSS variables".
   **No** es un token de diseño; es el contrato del export.
+- `--color-1-50 … --color-5-950` → formato de salida de "Tints and shades".
+  El paso 500 de cada color es el color original exacto.
 
 ## 8. Inventario del `.fig` (para no repetir la lectura)
 

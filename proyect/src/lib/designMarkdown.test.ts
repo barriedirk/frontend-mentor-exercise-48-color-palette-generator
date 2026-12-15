@@ -33,6 +33,16 @@ describe("buildDesignMarkdown", () => {
     expect(markdown).toContain("| AA |");
   });
 
+  it("includes the 50–950 scales", () => {
+    const markdown = buildDesignMarkdown(DEFAULT, { date: DATE });
+    expect(markdown).toContain("## Tints and shades");
+    expect(markdown).toContain(
+      "| 500 | `#EEE8DF` | `#D8A38C` | `#B6363F` | `#87294D` | `#551B45` |",
+    );
+    expect(markdown).toContain("--color-1-500: #EEE8DF;");
+    expect(markdown.match(/--color-\d-\d+:/g)).toHaveLength(55);
+  });
+
   it("includes CSS custom properties for both modes", () => {
     const markdown = buildDesignMarkdown(DEFAULT, { date: DATE });
     expect(markdown).toContain("--color-page: #EEE8DF;");

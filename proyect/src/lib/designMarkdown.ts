@@ -1,5 +1,11 @@
 import { contrastRatio } from "./color";
 import {
+  formatScaleCssVariables,
+  SCALE_STEPS,
+  scalesFor,
+  type ColorScale,
+} from "./colorScale";
+import {
   onRoles,
   roleLabelsForStrip,
   rolesFor,
@@ -10,6 +16,8 @@ import {
 export interface DesignMarkdownOptions {
   /** The palette type's display name, e.g. "Analogous". */
   mode?: string;
+  /** Precomputed scales, so the page derives them only once. */
+  scales?: readonly ColorScale[];
   /** Only used for the generated-on line; tests pin it. */
   date?: Date;
 }
@@ -64,6 +72,15 @@ function cssVariables(roles: PaletteRoles, on: OnRoles): string {
   ].join("\n");
 }
 
+function scaleTable(scales: readonly ColorScale[]): string[] {
+  const header = `| Step | ${scales.map((_, index) => `Colour ${index + 1}`).join(" | ")} |`;
+  const divider = `|---|${scales.map(() => "---").join("|")}|`;
+  const rows = SCALE_STEPS.map(
+    (step) => `| ${step} | ${scales.map((scale) => `\`${scale[step]}\``).join(" | ")} |`,
+  );
+  return [header, divider, ...rows];
+}
+
 function dateLine(date: Date): string {
   const iso = date.toISOString().slice(0, 10);
   return `date: ${iso}`;
@@ -77,7 +94,7 @@ function dateLine(date: Date): string {
  */
 export function buildDesignMarkdown(
   colors: readonly string[],
-  { mode, date = new Date() }: DesignMarkdownOptions = {},
+  { mode, scales, date = new Date() }: DesignMarkdownOptions = {},
 ): string {
   const light = rolesFor(colors);
   const dark = rolesFor(colors, true);
@@ -86,6 +103,7 @@ export function buildDesignMarkdown(
   const lightLabels = roleLabelsForStrip(colors);
   const darkLabels = roleLabelsForStrip(colors, true);
   const normalized = colors.map((color) => color.toUpperCase());
+  const paletteScales = scales ?? scalesFor(colors);
   const modeLine = mode ? ` with the ${mode} palette type` : "";
 
   const lines = [
@@ -132,6 +150,13 @@ export function buildDesignMarkdown(
     "|---|---|---|---|---|",
     ...contrastRows(dark, darkOn),
     "",
+    "## Tints and shades",
+    "",
+    "Each colour expands to the same eleven steps. The original is step 500;",
+    "the ramp keeps its hue and gives up chroma toward white and black.",
+    "",
+    ...scaleTable(paletteScales),
+    "",
     "## CSS custom properties",
     "",
     "```css",
@@ -142,6 +167,12 @@ export function buildDesignMarkdown(
     '[data-dark-preview="true"] {',
     cssVariables(dark, darkOn),
     "}",
+    "```",
+    "",
+    "### Scales",
+    "",
+    "```css",
+    formatScaleCssVariables(paletteScales),
     "```",
     "",
   ];

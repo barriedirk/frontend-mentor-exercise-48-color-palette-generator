@@ -334,3 +334,94 @@
     }
   }
 }
+
+/* ── View transitions ──────────────────────────────────────────────────────
+   Only the tab switch and the dark-preview toggle start one (lib/viewTransition).
+   The header, the main region and the controls are named separately: the
+   header and controls stay put, and the main region is what slides. The
+   transition type picks the direction: forward to Preview enters from the
+   right, back to Palette from the left. The dark-preview toggle has no type
+   and keeps the default cross-fade. */
+@layer components {
+  .app-page > .header {
+    view-transition-name: app-header;
+  }
+
+  .app-page > .app-page__controls {
+    view-transition-name: app-controls;
+  }
+
+  .app-page__main > section {
+    view-transition-name: app-main;
+  }
+
+  ::view-transition-old(app-header),
+  ::view-transition-new(app-header),
+  ::view-transition-group(app-header),
+  ::view-transition-old(app-controls),
+  ::view-transition-new(app-controls),
+  ::view-transition-group(app-controls) {
+    animation: none;
+  }
+
+  /* The page itself is not animated: the named snapshots do the work. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  /* No type (the dark-preview toggle) cross-fades the main region. */
+  ::view-transition-old(app-main) {
+    animation: var(--motion-base) var(--motion-standard) both vt-fade-out;
+  }
+
+  ::view-transition-new(app-main) {
+    animation: var(--motion-base) var(--motion-standard) both vt-fade-in;
+  }
+
+  :active-view-transition-type(to-preview)::view-transition-old(app-main) {
+    animation-name: vt-slide-out-left;
+  }
+
+  :active-view-transition-type(to-preview)::view-transition-new(app-main) {
+    animation-name: vt-slide-in-right;
+  }
+
+  :active-view-transition-type(to-palette)::view-transition-old(app-main) {
+    animation-name: vt-slide-out-right;
+  }
+
+  :active-view-transition-type(to-palette)::view-transition-new(app-main) {
+    animation-name: vt-slide-in-left;
+  }
+
+  @keyframes vt-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes vt-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes vt-slide-in-right {
+    from { translate: 48px 0; }
+    to { translate: 0 0; }
+  }
+
+  @keyframes vt-slide-out-left {
+    from { opacity: 1; translate: 0 0; }
+    to { opacity: 0; translate: -48px 0; }
+  }
+
+  @keyframes vt-slide-in-left {
+    from { translate: -48px 0; }
+    to { translate: 0 0; }
+  }
+
+  @keyframes vt-slide-out-right {
+    from { opacity: 1; translate: 0 0; }
+    to { opacity: 0; translate: 48px 0; }
+  }
+}

@@ -35,7 +35,11 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    max-block-size: calc(100dvh - var(--spacing-200));
+    /* The panel hangs below the trigger, so less than the viewport is
+       available: reserve the header row above it (up to 120px at 320px wide)
+       and an 8px bottom margin. Without this an eighth row ran past the bottom
+       of a 320×700 phone. */
+    max-block-size: calc(100dvh - 136px);
     padding: var(--spacing-100);
     overflow-y: auto;
     border: 1px solid var(--color-divider);
@@ -142,5 +146,13 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+}
+/* Narrow phones: the trigger sits far enough right that a 272px panel anchored
+   to it starts off-screen. Pin the panel to the page gutter instead. */
+@media (max-width: 360px) {
+  .copy-palette-menu[data-layout="menu"] .copy-palette-menu__panel {
+    inset-inline: var(--spacing-100) auto;
+    inline-size: calc(100% - 2 * var(--spacing-100));
   }
 }
