@@ -138,7 +138,8 @@ otherwise have shipped: an `aria-label` on the scale rows failed axe's
 visible step and hex; and the eighth Copy palette row overflowed a 320×700
 phone, which led to an internal scroll and a different anchor on narrow
 screens. Rejected alternatives and the reason for each decision went into
-`PROGRESS.md`, so a later session — human or agent — would not reopen them.
+`PROGRESS.md` (Spanish original in `PROGRESS.es.md`), so a later session —
+human or agent — would not reopen them.
 
 What worked well: small, testable units and a written decision log. What
 needed care: visual requests without measurements, which is why the Figma file
