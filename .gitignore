@@ -4,6 +4,11 @@ figma
 *.fig
 *.xd
 
+# The challenge brief from Frontend Mentor, kept locally as reference. It is
+# not redistributed with the solution; the solution README links the challenge
+# on the platform instead.
+/ORIGINAL-README.md
+
 # Dependencies
 /node_modules
 /.pnp
