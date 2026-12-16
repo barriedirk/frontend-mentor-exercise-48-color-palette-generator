@@ -1,0 +1,60 @@
+name: ci
+
+# Every push and pull request, so a broken build or an axe regression lands on
+# the PR instead of on master. The deploy workflow stays separate: this one
+# never touches AWS.
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: proyect
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+          cache-dependency-path: "proyect/package-lock.json"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The story tests run in a real browser through Playwright; CI has none
+      # preinstalled.
+      - name: Install Chromium for the story tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      # Component tests plus axe (addon-a11y) on every story, including the
+      # page-level AppPage story.
+      - name: Story tests and accessibility
+        run: npx storybook tools test run
+
+      - name: Build
+        run: npm run build
