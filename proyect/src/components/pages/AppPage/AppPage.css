@@ -2,7 +2,7 @@
   .app-page {
     min-block-size: 100dvh;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 24px;
     padding: 32px 48px;
     background: var(--color-background);
@@ -10,9 +10,14 @@
     font-family: "Funnel Sans", system-ui, sans-serif;
   }
 
+  /* The controls live inside main, so main carries the second gap the page
+     grid used to provide between the view and the controls. The h1 is
+     visually hidden and out of flow. */
   .app-page__main {
     min-block-size: 0;
     display: flex;
+    flex-direction: column;
+    gap: 24px;
   }
 
   .app-page__colors {
@@ -101,6 +106,7 @@
      fifth, so the button sits under the last colour at 259.2. The smaller
      compositions have no columns to line up with and use their own rows. */
   .app-page__controls {
+    flex: none;
     display: grid;
     grid-template-columns:
       530px
@@ -226,11 +232,19 @@
       padding: 20px 32px 12px;
       gap: 16px;
     }
+
+    .app-page__main {
+      gap: 16px;
+    }
   }
 
   @media (max-width: 599px) {
     .app-page {
       padding: 20px 12px 12px;
+      gap: 12px;
+    }
+
+    .app-page__main {
       gap: 12px;
     }
 
@@ -263,25 +277,28 @@
      phone; 844 × 390 is the widest one the challenge targets. */
   @media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) {
     .app-page {
-      grid-template-areas:
-        "header header"
-        "main controls";
-      grid-template-columns: minmax(0, 1fr) 176px;
       grid-template-rows: auto minmax(0, 1fr);
       gap: var(--spacing-200);
       padding: 20px 12px 12px;
     }
 
-    .app-page > .header {
-      grid-area: header;
+    /* Main becomes the two-track body: the view and a 176px controls rail. */
+    .app-page__main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 176px;
+      grid-template-rows: minmax(0, 1fr);
+      gap: var(--spacing-200);
     }
 
-    .app-page__main {
-      grid-area: main;
+    .app-page__main > section {
+      grid-column: 1;
+      grid-row: 1;
+      min-block-size: 0;
     }
 
     .app-page__controls {
-      grid-area: controls;
+      grid-column: 2;
+      grid-row: 1;
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "types"
@@ -347,7 +364,7 @@
     view-transition-name: app-header;
   }
 
-  .app-page > .app-page__controls {
+  .app-page__main > .app-page__controls {
     view-transition-name: app-controls;
   }
 

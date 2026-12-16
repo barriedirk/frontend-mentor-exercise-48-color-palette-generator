@@ -18,8 +18,6 @@ export interface HeaderProps
   /** Active view. */
   view: ViewTabId;
   onViewChange: (view: ViewTabId) => void;
-  /** Panel ids for the tabs' `aria-controls`. */
-  viewControls?: Partial<Record<ViewTabId, string>>;
   /** Preview-only dark page toggle. */
   showDarkPreview?: boolean;
   darkPreview?: boolean;
@@ -43,7 +41,6 @@ export interface HeaderProps
 export function Header({
   view,
   onViewChange,
-  viewControls,
   showDarkPreview = false,
   darkPreview = false,
   onDarkPreviewChange,
@@ -61,11 +58,7 @@ export function Header({
         </div>
 
         <div className="header__view">
-          <ViewTabs
-            value={view}
-            onChange={onViewChange}
-            controls={viewControls}
-          />
+          <ViewTabs value={view} onChange={onViewChange} />
           {showDark ? (
             <Tooltip label="Dark preview" side="right" className="header__dark-preview">
               <Button

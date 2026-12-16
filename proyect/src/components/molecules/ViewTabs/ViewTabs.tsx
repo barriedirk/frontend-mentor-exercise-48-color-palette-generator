@@ -22,11 +22,6 @@ export interface ViewTabsProps {
   value: ViewTabId;
   /** Called when the active view changes. Selection follows focus. */
   onChange: (value: ViewTabId) => void;
-  /**
-   * IDs of the panels each tab controls. Optional so stories can render the
-   * tabs alone; axe reports a dangling `aria-controls` reference otherwise.
-   */
-  controls?: Partial<Record<ViewTabId, string>>;
   /** Accessible name for the tab list. */
   label?: string;
   className?: string;
@@ -38,11 +33,14 @@ export interface ViewTabsProps {
  * One tab stop for the whole list: the selected tab is tabbable and the other
  * is not. Arrow keys move focus and select as they go, matching the spec's
  * "Left and Right move between them and switch the view as they go".
+ *
+ * No `aria-controls`: no screen reader uses it, and the panel is mounted only
+ * while it is selected, so the inactive tab would point at a missing id. The
+ * panel names itself from the tab's id with `aria-labelledby` instead.
  */
 export function ViewTabs({
   value,
   onChange,
-  controls,
   label = "View",
   className,
 }: ViewTabsProps) {
@@ -101,7 +99,6 @@ export function ViewTabs({
             role="tab"
             id={`view-tab-${tab.id}`}
             aria-selected={selected}
-            aria-controls={controls?.[tab.id]}
             tabIndex={selected ? 0 : -1}
             onClick={() => {
               if (!selected) onChange(tab.id);

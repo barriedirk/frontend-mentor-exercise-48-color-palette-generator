@@ -212,7 +212,6 @@ export function AppPage() {
       <Header
         view={state.view}
         onViewChange={changeView}
-        viewControls={{ palette: "palette-view", preview: "preview-view" }}
         showDarkPreview
         darkPreview={state.darkPreview}
         onDarkPreviewChange={toggleDarkPreview}
@@ -250,8 +249,18 @@ export function AppPage() {
       />
 
       <main className="app-page__main">
+        {/* The design has no visible page title, so the outline gets one that
+            only assistive tech reads. It is not the brand: the logo already
+            announces that. */}
+        <h1 className="sr-only">Colour palette generator</h1>
+
         {state.view === "palette" ? (
-          <section id="palette-view" className="app-page__colors" aria-label="Palette colours">
+          <section
+            id="palette-view"
+            className="app-page__colors"
+            role="tabpanel"
+            aria-labelledby="view-tab-palette"
+          >
             {palette.colors.map((color, index) => (
               <Swatch
                 key={index}
@@ -267,7 +276,12 @@ export function AppPage() {
             ))}
           </section>
         ) : (
-          <section id="preview-view" className="app-page__preview" aria-label="Palette preview">
+          <section
+            id="preview-view"
+            className="app-page__preview"
+            role="tabpanel"
+            aria-labelledby="view-tab-preview"
+          >
             <div className="app-page__preview-colors">
               <div className="app-page__preview-strip">
                 {palette.colors.map((color, index) => (
@@ -306,67 +320,66 @@ export function AppPage() {
             </div>
           </section>
         )}
+        <div className="app-page__controls" role="group" aria-label="Palette controls">
+          {/* The palette type is mounted once per composition: its Figma Size
+              axis is a prop, not something CSS can infer from the width. The
+              page's stylesheet shows exactly one of these at a time. */}
+          <div className="app-page__types app-page__types--label">
+            <PaletteTypePicker
+              modes={PALETTE_MODES}
+              value={state.selectedMode}
+              onChange={(mode) => dispatch({ type: "select-mode", mode })}
+              onPreview={setPreviewMode}
+              layout="label"
+            />
+          </div>
+          <div className="app-page__types app-page__types--cell">
+            <PaletteTypePicker
+              modes={PALETTE_MODES}
+              value={state.selectedMode}
+              onChange={(mode) => dispatch({ type: "select-mode", mode })}
+              onPreview={setPreviewMode}
+              layout="cell"
+            />
+          </div>
+          <div className="app-page__types app-page__types--column">
+            <PaletteTypeMenu
+              modes={PALETTE_MODES}
+              value={state.selectedMode}
+              onChange={(mode) => dispatch({ type: "select-mode", mode })}
+              pending={state.pendingMode}
+              layout="column"
+            />
+          </div>
+          <div className="app-page__types app-page__types--landscape">
+            <PaletteTypeMenu
+              modes={PALETTE_MODES}
+              value={state.selectedMode}
+              onChange={(mode) => dispatch({ type: "select-mode", mode })}
+              pending={state.pendingMode}
+              layout="landscape"
+            />
+          </div>
+
+          <PaletteTypeCaption
+            className="app-page__caption"
+            mode={captionMode}
+            selected={state.selectedMode}
+            pending={state.pendingMode}
+          />
+
+          <Button
+            className="app-page__generate"
+            variant="primary"
+            size="lg"
+            shortcut="Space"
+            icon={<Icon name="generate" />}
+            onClick={() => dispatch({ type: "generate" })}
+          >
+            Generate
+          </Button>
+        </div>
       </main>
-
-      <div className="app-page__controls" role="group" aria-label="Palette controls">
-        {/* The palette type is mounted once per composition: its Figma Size
-            axis is a prop, not something CSS can infer from the width. The
-            page's stylesheet shows exactly one of these at a time. */}
-        <div className="app-page__types app-page__types--label">
-          <PaletteTypePicker
-            modes={PALETTE_MODES}
-            value={state.selectedMode}
-            onChange={(mode) => dispatch({ type: "select-mode", mode })}
-            onPreview={setPreviewMode}
-            layout="label"
-          />
-        </div>
-        <div className="app-page__types app-page__types--cell">
-          <PaletteTypePicker
-            modes={PALETTE_MODES}
-            value={state.selectedMode}
-            onChange={(mode) => dispatch({ type: "select-mode", mode })}
-            onPreview={setPreviewMode}
-            layout="cell"
-          />
-        </div>
-        <div className="app-page__types app-page__types--column">
-          <PaletteTypeMenu
-            modes={PALETTE_MODES}
-            value={state.selectedMode}
-            onChange={(mode) => dispatch({ type: "select-mode", mode })}
-            pending={state.pendingMode}
-            layout="column"
-          />
-        </div>
-        <div className="app-page__types app-page__types--landscape">
-          <PaletteTypeMenu
-            modes={PALETTE_MODES}
-            value={state.selectedMode}
-            onChange={(mode) => dispatch({ type: "select-mode", mode })}
-            pending={state.pendingMode}
-            layout="landscape"
-          />
-        </div>
-
-        <PaletteTypeCaption
-          className="app-page__caption"
-          mode={captionMode}
-          selected={state.selectedMode}
-          pending={state.pendingMode}
-        />
-
-        <Button
-          className="app-page__generate"
-          variant="primary"
-          size="lg"
-          shortcut="Space"
-          icon={<Icon name="generate" />}
-          onClick={() => dispatch({ type: "generate" })}
-        >
-          Generate
-        </Button>
-      </div>
 
       <EditColorDialog
         colorNumber={(editingIndex ?? 0) + 1}

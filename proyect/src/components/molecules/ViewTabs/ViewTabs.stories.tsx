@@ -38,6 +38,10 @@ export const Keyboard = meta.story({
     await expect(palette).toHaveAttribute("aria-selected", "true");
     await expect(palette).toHaveAttribute("tabindex", "0");
     await expect(previewTab).toHaveAttribute("tabindex", "-1");
+    // The panel is mounted only while selected, so tabs carry no dangling
+    // aria-controls; the panel names itself from the tab id instead.
+    await expect(palette).not.toHaveAttribute("aria-controls");
+    await expect(previewTab).not.toHaveAttribute("aria-controls");
 
     palette.focus();
     await userEventApi.keyboard("{ArrowRight}");

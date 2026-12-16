@@ -1384,6 +1384,48 @@ Decisiones:
   `DESIGN.md`. Total: 52 unitarios. La story del menú incluye las dos filas
   nuevas.
 
+### 6.23 Accesibilidad de la página: `h1`, tabpanel y controles en `main` ✅
+
+- **Dos violaciones de axe en la página, no en los componentes.** Abrir la app
+  y pasar axe daba `page-has-heading-one` y `region`; los diálogos abiertos ya
+  pasaban limpios. Las 176 stories no las veían porque no existía una story de
+  la página completa. Este bloque cierra las dos.
+- **`<h1 class="sr-only">Colour palette generator</h1>`.** El diseño no tiene
+  título visible, así que el outline recibe uno que solo lee el lector de
+  pantalla. El texto describe la herramienta; no es "paintbox", que ya lo
+  anuncia el logo (`role="img" aria-label="paintbox"`) y repetirlo sería
+  duplicar la marca.
+- **El panel se nombra desde su pestaña.** Las dos vistas son ahora
+  `<section role="tabpanel" aria-labelledby="view-tab-palette|preview">` y
+  pierden su `aria-label`: el nombre correcto de un tabpanel es el de su tab,
+  y así la sección deja de ser una `region` sin relación con el tablist.
+- **Sin `aria-controls`.** El panel se monta solo mientras está seleccionado,
+  así que la pestaña inactiva apuntaba a un id inexistente (la guía de tabs lo
+  desaconseja además porque ningún lector lo usa). Se quitaron los atributos,
+  la prop `controls` de `ViewTabs` y `viewControls` de `Header`; un id
+  hardcodeado en tres capas era justo el tipo de contrato que sobra.
+- **Los controles pasan dentro de `main`.** Eran hermanos de `<main>` y
+  quedaban fuera de todo landmark. Moverlos no cambia el orden de tabulación
+  (siguen después de la vista). El coste fue CSS: `.app-page` baja a dos filas,
+  `.app-page__main` pasa a flex column con el `gap` que antes ponía la página
+  (24/16/12 según breakpoint), la landscape convierte `main` en las dos pistas
+  view + rail de 176, y el selector de `view-transition-name: app-controls`
+  sigue al nuevo padre.
+- **Geometría verificada contra la demo publicada.** A 320, 375, 667×375, 768,
+  1199 y 1440 las cajas de header, main, vista y controles coinciden píxel a
+  píxel con el build anterior (incluido el `gap` de 8 y el rail de 176), sin
+  scroll horizontal nuevo y con la transición intacta.
+- **Primera story de la página.** `AppPage.stories.tsx` monta el `AppProvider`
+  real y comprueba el `h1`, que el tabpanel tome el nombre de la pestaña, que
+  los controles queden dentro de `main` y el cambio a Preview. Como el cambio
+  de vista corre dentro de `startViewTransition`, el panel nuevo llega un frame
+  después: la story espera con `findByRole`, no con una lectura inmediata. La
+  story pasa axe, así que la página ya está cubierta por el chequeo de Storybook
+  (177 stories).
+- **Queda para una segunda tanda** (no entra aquí): quitar los dos scroll locks
+  con `overscroll-behavior` en `dialog`/`::backdrop`, el fallback de `closedby`
+  para Safari y los paneles siempre montados con `hidden="until-found"`.
+
 ## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
 cosa**:
