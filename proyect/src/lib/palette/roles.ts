@@ -34,20 +34,20 @@ export interface OnRoles {
  */
 export function rolesFor(palette: readonly string[], dark = false): PaletteRoles {
   // Ascending by lightness: [darkest ... lightest].
-  const sorted = [...palette].sort((a, b) => lightness(a) - lightness(b));
+  const sorted = palette.toSorted((a, b) => lightness(a) - lightness(b));
   const s = (i: number, fb: string): string => sorted[i] ?? fb;
   const lightest = s(4, "#f7f8f6");
   const darkest = s(0, "#1b1f24");
   const middle = [s(1, "#d8a38c"), s(2, "#b6363f"), s(3, "#87294d")];
 
   // Most colorful (chroma = max(r,g,b) - min(r,g,b)). Tie: prefer the lighter.
-  const byChroma = [...middle].sort(
+  const byChroma = middle.toSorted(
     (a, b) => chroma(b) - chroma(a) || lightness(b) - lightness(a),
   );
   const buttons = byChroma[0] ?? middle[1] ?? "#b6363f";
   const rest = middle.filter((c) => c !== buttons);
   // Of the remaining two, the lighter is cards and the other is footer.
-  const restByLight = [...rest].sort((a, b) => lightness(a) - lightness(b));
+  const restByLight = rest.toSorted((a, b) => lightness(a) - lightness(b));
   const footer = restByLight[0] ?? middle[0] ?? "#87294d";
   const cards = restByLight[1] ?? middle[2] ?? "#d8a38c";
 
@@ -62,7 +62,7 @@ export function rolesFor(palette: readonly string[], dark = false): PaletteRoles
  * when the page/text roles invert.
  */
 export function luminosityStops(palette: readonly string[]): [string, string, string, string, string] {
-  const sorted = [...palette].sort((a, b) => lightness(a) - lightness(b));
+  const sorted = palette.toSorted((a, b) => lightness(a) - lightness(b));
   const s = (i: number, fb: string): string => sorted[i] ?? fb;
   return [s(0, "#eee8df"), s(1, "#d8a38c"), s(2, "#b6363f"), s(3, "#87294d"), s(4, "#551b45")];
 }

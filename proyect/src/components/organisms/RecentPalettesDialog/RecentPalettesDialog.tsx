@@ -43,8 +43,8 @@ export function RecentPalettesDialog({
 
   const rows = useMemo(() => {
     const currentKey = current ? paletteKey(current.colors, current.mode) : null;
-    return [...entries]
-      .reverse()
+    return entries
+      .toReversed()
       .filter((entry) => paletteKey(entry.colors, entry.mode) !== currentKey)
       .slice(0, max);
   }, [entries, current, max]);
