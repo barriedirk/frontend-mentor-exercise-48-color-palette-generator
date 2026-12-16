@@ -5,11 +5,90 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#EEE8DF" />
     <meta
       name="description"
-      content="Generate five-colour palettes, lock the ones you like, and copy them as CSS variables, JSON or Tailwind."
+      content="Free colour palette generator for websites: build five-colour palettes, lock the ones you like, and copy them as CSS variables, Tailwind themes or JSON."
     />
-    <title>paintbox — colour palette generator</title>
+    <meta name="author" content="Barrie Freyre" />
+
+    <!-- The bare origin is the canonical URL: ?colors=… and ?mode=… only seed
+         the state, so the same page is reached by many URLs. -->
+    <link rel="canonical" href="https://dk4f9qeap2kyd.cloudfront.net/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="paintbox" />
+    <meta property="og:url" content="https://dk4f9qeap2kyd.cloudfront.net/" />
+    <meta
+      property="og:title"
+      content="paintbox — colour palette generator for websites"
+    />
+    <meta
+      property="og:description"
+      content="Build five-colour palettes, lock the ones you like, and copy them as CSS variables, Tailwind themes or JSON."
+    />
+    <meta
+      property="og:image"
+      content="https://dk4f9qeap2kyd.cloudfront.net/og-cover.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The paintbox palette screen: five colour columns with their hex codes, lock buttons and the palette type controls."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="paintbox — colour palette generator for websites"
+    />
+    <meta
+      name="twitter:description"
+      content="Build five-colour palettes, lock the ones you like, and copy them as CSS variables, Tailwind themes or JSON."
+    />
+    <meta
+      name="twitter:image"
+      content="https://dk4f9qeap2kyd.cloudfront.net/og-cover.png"
+    />
+
+    <!-- Identity links: rel="me" is what IndieAuth and profile verification
+         read. The profiles also appear in the JSON-LD below. -->
+    <link rel="me" href="https://www.linkedin.com/in/barriefreyre/" />
+    <link rel="me" href="https://github.com/barriedirk" />
+    <link rel="me" href="https://www.frontendmentor.io/profile/barriedirk" />
+
+    <title>paintbox — colour palette generator for websites</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "paintbox",
+        "alternateName": "color palette generator for websites",
+        "url": "https://dk4f9qeap2kyd.cloudfront.net/",
+        "description": "Free colour palette generator for websites. Builds five-colour palettes, locks the ones you like, and exports CSS variables, Tailwind themes or JSON.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "screenshot": "https://dk4f9qeap2kyd.cloudfront.net/og-cover.png",
+        "author": {
+          "@type": "Person",
+          "name": "Barrie Freyre",
+          "sameAs": [
+            "https://www.linkedin.com/in/barriefreyre/",
+            "https://github.com/barriedirk",
+            "https://www.frontendmentor.io/profile/barriedirk"
+          ]
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

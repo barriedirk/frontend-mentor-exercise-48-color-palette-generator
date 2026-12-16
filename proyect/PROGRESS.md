@@ -1481,6 +1481,35 @@ Decisiones:
   bajara `MIN_RANDOM_HUE_GAP` de 30 a 20, las distancias medidas caerían a ~16°
   y fallaría.
 
+### 6.26 Metadatos: identidad, SEO y tarjeta social ✅
+
+- **`index.html` lleva ahora lo que la app necesita para ser encontrable y
+  compartible:** `description` con la frase que se busca ("colour palette
+  generator for websites"), `canonical`, Open Graph, `twitter:card`,
+  `theme-color`, `author` y tres `rel="me"` para LinkedIn, GitHub y Frontend
+  Mentor.
+- **JSON-LD de `WebApplication`, no un `Person` suelto.** El nodo principal
+  describe la herramienta (`applicationCategory: DesignApplication`,
+  `operatingSystem: Any`, `isAccessibleForFree`, `offers` a 0) y el autor va
+  dentro como `Person` con `sameAs`, que es lo que leen los buscadores. Se
+  añadió `alternateName` con la grafía "color" porque el sitio usa "colour"
+  pero la búsqueda mayoritaria es en inglés americano.
+- **La canónica es el origen sin query.** `?colors=…` y `?mode=…` siembran el
+  estado, así que la misma página se alcanza por infinitas URLs; `canonical`,
+  `og:url` y el `sitemap.xml` apuntan a
+  `https://dk4f9qeap2kyd.cloudfront.net/`.
+- **`public/og-cover.png` (1200 × 630)** es una captura real de la app a ese
+  tamaño, no un montaje: la tarjeta social enseña el producto. `og:image` y
+  `screenshot` del JSON-LD apuntan a ella ya en CloudFront.
+- **`public/robots.txt` y `public/sitemap.xml`** permiten el rastreo y declaran
+  la única URL del sitio. Vite los copia a `dist/` como cualquier asset; el
+  workflow de deploy los sube con el resto (nota: también con caché
+  `immutable`, así que un cambio de sitemap tarda hasta invalidar CloudFront).
+- **Verificado:** build copia los cuatro archivos, el JSON-LD parsea, la
+  canónica y los `rel="me"` resuelven, y la app renderiza igual (título y `h1`
+  intactos). Lo que falta es del lado de la plataforma: dar de alta la
+  propiedad en Search Console y enviar el sitemap una vez desplegado.
+
 ## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
 cosa**:
