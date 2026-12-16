@@ -1461,10 +1461,25 @@ Decisiones:
 - **Stories:** `Dismissible` (atributo `closedby` + `cancel` → `onClose`),
   `Save` (el `<output>` anuncia el borrador, Save sigue deshabilitado sin
   cambios y el valor llega a la página). `179 stories`, axe sin violaciones.
-- **`toReversed`/`toSorted` y la story de la página** no entran aquí: los
-  primeros son deuda de estilo y la segunda ya está en §6.23. Queda para otra
-  tanda el test de `palette.test.ts` que depende de `Math.random` y falla con
-  ~1 de cada N semillas por 0.1° de distancia de tono.
+- **`toReversed`/`toSorted`** ya están (§6.25) y la story de la página en
+  §6.23.
+
+### 6.25 Tests deterministas: semilla fija en `palette.test.ts` ✅
+
+- **El flake venía de la tolerancia, no del generador.** `random spreads hues
+  apart` pedía ≥28° sobre la distancia *medida* después de hsl → hex → hsl,
+  mientras que el generador garantiza 30° en espacio de tono. La cuantización a
+  8 bits puede mover el tono medido hasta ~4.4°: el peor caso de 400 000
+  paletas fue 25.6°, y una corrida real dio 27.9°. El umbral pasa a 24° con el
+  motivo escrito al lado.
+- **`Math.random` con semilla por archivo.** Un `mulberry32` cacheado en
+  `beforeEach` hace que las 40–60 muestras de cada invariante sean las mismas en
+  cada corrida y que un fallo se pueda reproducir. `vi.restoreAllMocks()` en
+  `afterEach` deja el resto de la suite intacta.
+- **Verificado:** 52/52 en tres corridas seguidas, mismo resultado; typecheck y
+  lint limpios. El test sigue detectando una regresión real: si el generador
+  bajara `MIN_RANDOM_HUE_GAP` de 30 a 20, las distancias medidas caerían a ~16°
+  y fallaría.
 
 ## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
