@@ -1359,7 +1359,30 @@ Decisiones:
   `ScalesDialog` (abierto, segundo color, copiar, tick, cancelar). Axe sin
   violaciones.
 
-Queda la capa 5 (bloque `@theme` de Tailwind), opcional.
+### 6.22 Escala, capa 5: export para Tailwind v4 ✅
+
+- **Una fila más en Copy palette:** "Tailwind v4 theme", justo después de
+  "Tints and shades". Mismo flujo de copiar, tick y toast; el mensaje es
+  "Copied as a Tailwind v4 theme". El menú pasa a diez filas y sigue sin
+  cortarse: hace scroll interno desde 320×700 y el último elemento queda
+  visible al desplazarse.
+- **El formato se comparte, no se duplica:** `scaleDeclarations()` produce las
+  55 líneas y `formatScaleCssVariables` / `formatScaleTailwindTheme` solo
+  cambian la envoltura (`:root` vs `@theme static`). Así los dos exports no
+  pueden divergir.
+- **`@theme static`, no `@theme` a secas:** `static` emite las 55 variables
+  aunque ninguna utilidad las use, que es lo que promete un export de tokens.
+  Con el modo normal Tailwind descartaría las no usadas del CSS final.
+- **v4 explícito en la UI:** la fila dice "Tailwind v4 theme" porque v3 usa
+  un `theme.extend` en JavaScript y pegar este bloque no funcionaría. v3 queda
+  fuera a propósito; añadirlo sería otro formateador y otra fila.
+- **`DESIGN.md`:** nota breve que remite a `@theme static { … }` para obtener
+  `bg-color-1-500` y compañía, y avisa de que v3 no está cubierto. No repite
+  el bloque entero: ya están las 55 variables en la sección CSS.
+- **Tests:** 2 nuevos de `formatScaleTailwindTheme` (envoltura y 55
+  declaraciones idénticas al export CSS, determinismo) y 1 de la nota en
+  `DESIGN.md`. Total: 52 unitarios. La story del menú incluye las dos filas
+  nuevas.
 
 ## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
@@ -1371,8 +1394,10 @@ cosa**:
 - `--fellside-sun`, `--fellside-peak` → marca "Fellside" del Sample page.
 - `--color-1 … --color-5` → formato de salida de "copy as CSS variables".
   **No** es un token de diseño; es el contrato del export.
-- `--color-1-50 … --color-5-950` → formato de salida de "Tints and shades".
-  El paso 500 de cada color es el color original exacto.
+- `--color-1-50 … --color-5-950` → formato de salida de "Tints and shades" y
+  de "Tailwind v4 theme". El paso 500 de cada color es el color original
+  exacto. El bloque `@theme static` no es un token del tema de la app: es el
+  contrato del export para Tailwind v4.
 
 ## 8. Inventario del `.fig` (para no repetir la lectura)
 

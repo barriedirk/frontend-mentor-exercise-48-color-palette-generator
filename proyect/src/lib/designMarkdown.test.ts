@@ -43,6 +43,13 @@ describe("buildDesignMarkdown", () => {
     expect(markdown.match(/--color-\d-\d+:/g)).toHaveLength(55);
   });
 
+  it("notes the Tailwind v4 format and excludes v3", () => {
+    const markdown = buildDesignMarkdown(DEFAULT, { date: DATE });
+    expect(markdown).toContain("@theme static { … }");
+    expect(markdown).toContain("Tailwind v3");
+    expect(markdown).toContain("not covered");
+  });
+
   it("includes CSS custom properties for both modes", () => {
     const markdown = buildDesignMarkdown(DEFAULT, { date: DATE });
     expect(markdown).toContain("--color-page: #EEE8DF;");

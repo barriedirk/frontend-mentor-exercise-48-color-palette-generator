@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { normalizeHex } from "./color";
 import {
   formatScaleCssVariables,
+  formatScaleTailwindTheme,
   oklchFor,
   SCALE_STEPS,
   scaleFor,
@@ -98,5 +99,30 @@ describe("formatScaleCssVariables", () => {
   it("is deterministic", () => {
     const scales = scalesFor(COLORS.slice(0, 5));
     expect(formatScaleCssVariables(scales)).toBe(formatScaleCssVariables(scales));
+  });
+});
+
+describe("formatScaleTailwindTheme", () => {
+  it("wraps the same 55 declarations in a static @theme", () => {
+    const scales = scalesFor(COLORS.slice(0, 5));
+    const theme = formatScaleTailwindTheme(scales);
+    const css = formatScaleCssVariables(scales);
+    const lines = theme.split("\n");
+
+    expect(lines[0]).toBe("@theme static {");
+    expect(lines).toHaveLength(57);
+    expect(lines.at(-1)).toBe("}");
+    expect(theme.match(/--color-\d-\d+:/g)).toHaveLength(55);
+
+    // The only difference from the plain CSS export is the wrapper.
+    const declarations = lines.slice(1, -1);
+    expect(declarations).toEqual(css.split("\n").slice(1, -1));
+  });
+
+  it("is deterministic", () => {
+    const scales = scalesFor(COLORS.slice(0, 5));
+    expect(formatScaleTailwindTheme(scales)).toBe(
+      formatScaleTailwindTheme(scales),
+    );
   });
 });

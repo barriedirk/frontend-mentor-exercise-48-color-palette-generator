@@ -8,7 +8,12 @@ import { Tooltip } from "../../molecules/Tooltip/Tooltip";
 import "./CopyPaletteMenu.css";
 
 /** The three clipboard payloads the design offers. */
-export type CopyPaletteOptionId = "variables" | "hex" | "link" | "scales";
+export type CopyPaletteOptionId =
+  | "variables"
+  | "hex"
+  | "link"
+  | "scales"
+  | "tailwind";
 
 export interface CopyPaletteOption {
   id: CopyPaletteOptionId;

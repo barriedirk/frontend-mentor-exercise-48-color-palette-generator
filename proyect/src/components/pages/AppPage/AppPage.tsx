@@ -5,7 +5,11 @@ import { PALETTE_MODES } from "../../../lib/paletteModes";
 import type { PaletteModeId } from "../../../lib/paletteModes";
 import { formatCssVariables, formatHexList } from "../../../lib/palette";
 import { buildDesignMarkdown } from "../../../lib/designMarkdown";
-import { formatScaleCssVariables, scalesFor } from "../../../lib/colorScale";
+import {
+  formatScaleCssVariables,
+  formatScaleTailwindTheme,
+  scalesFor,
+} from "../../../lib/colorScale";
 import { buildShareLink } from "../../../lib/url";
 import { rolesFor, roleLabelsForStrip } from "../../../lib/palette/roles";
 import { pickTextColor } from "../../../lib/color";
@@ -40,6 +44,7 @@ const COPY_MESSAGE: Record<CopyPaletteOptionId, string> = {
   hex: "Copied as hex codes",
   link: "Copied a link to this palette",
   scales: "Copied the colour scales",
+  tailwind: "Copied as a Tailwind v4 theme",
 };
 
 export function AppPage() {
@@ -87,6 +92,12 @@ export function AppPage() {
         format: "Tints and shades",
         preview: "--color-1-50 … --color-5-950",
         payload: formatScaleCssVariables(scales),
+      },
+      {
+        id: "tailwind",
+        format: "Tailwind v4 theme",
+        preview: "@theme static, 55 variables",
+        payload: formatScaleTailwindTheme(scales),
       },
     ],
     [palette, scales],

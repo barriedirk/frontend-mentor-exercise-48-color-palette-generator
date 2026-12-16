@@ -35,6 +35,18 @@ const OPTIONS = [
     preview: "Opens these exact colours",
     payload: "https://paintbox.example/?colors=EEE8DF,D8A38C,B6363F,87294D,551B45",
   },
+  {
+    id: "scales",
+    format: "Tints and shades",
+    preview: "--color-1-50 … --color-5-950",
+    payload: [":root {", "  --color-1-50: #FCFCFB;", "}"].join("\n"),
+  },
+  {
+    id: "tailwind",
+    format: "Tailwind v4 theme",
+    preview: "@theme static, 55 variables",
+    payload: ["@theme static {", "  --color-1-500: #EEE8DF;", "}"].join("\n"),
+  },
 ] as const satisfies readonly CopyPaletteOption[];
 
 const GROUP_NAME = "Copy all five colours as";

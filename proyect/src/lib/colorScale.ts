@@ -178,18 +178,32 @@ export function scalesFor(colors: readonly string[]): ColorScale[] {
 }
 
 /**
- * The scales as CSS custom properties: `--color-1-50` … `--color-5-950`,
- * 55 declarations in one `:root` block. The naming follows the palette's
- * existing `--color-1` contract, with the step as a second suffix.
+ * The 55 declarations shared by every scale export:
+ * `--color-1-50` … `--color-5-950`. The naming follows the palette's existing
+ * `--color-1` contract, with the step as a second suffix.
  */
-export function formatScaleCssVariables(scales: readonly ColorScale[]): string {
+function scaleDeclarations(scales: readonly ColorScale[]): string[] {
   const lines: string[] = [];
   scales.forEach((scale, index) => {
     for (const step of SCALE_STEPS) {
       lines.push(`  --color-${index + 1}-${step}: ${scale[step]};`);
     }
   });
-  return [":root {", ...lines, "}"].join("\n");
+  return lines;
+}
+
+/** The scales as plain CSS custom properties in one `:root` block. */
+export function formatScaleCssVariables(scales: readonly ColorScale[]): string {
+  return [":root {", ...scaleDeclarations(scales), "}"].join("\n");
+}
+
+/**
+ * The same declarations as a Tailwind v4 CSS-first theme. `static` emits all
+ * 55 variables even when no utility uses them, so the exported token set is
+ * complete. Tailwind v3's JS config is a different format and is not covered.
+ */
+export function formatScaleTailwindTheme(scales: readonly ColorScale[]): string {
+  return ["@theme static {", ...scaleDeclarations(scales), "}"].join("\n");
 }
 
 /**
