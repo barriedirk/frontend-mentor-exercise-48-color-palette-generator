@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "../../atoms/Button/Button";
 import { ColorInput } from "../../atoms/ColorInput/ColorInput";
+import { useModalDialog } from "../../../lib/modalDialog";
 import "./EditColorDialog.css";
 
 export interface EditColorDialogProps {
@@ -19,6 +20,16 @@ function normalizeHex(value: string): string {
   return m && m[1] ? `#${m[1].toUpperCase()}` : "#000000";
 }
 
+/**
+ * The colour editor: a native modal `<dialog>` with a real `<form>`, the
+ * platform colour picker and a Save/Cancel pair.
+ *
+ * Dismissal is the same as the other dialogs: Escape, the Close/Cancel button
+ * and a backdrop click all call `onClose`, and the draft is discarded on every
+ * path because it only reaches the palette through Save. The live value is an
+ * `<output>` pointing at the picker, so its changes are announced as the result
+ * of the form control rather than as a generic live region.
+ */
 export function EditColorDialog({
   colorNumber,
   hex,
@@ -26,16 +37,16 @@ export function EditColorDialog({
   onClose,
   onSave,
 }: EditColorDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const inputId = useId();
   /** `null` means "not edited yet": show the palette's current value. */
   const [draft, setDraft] = useState<string | null>(null);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  const close = () => {
+    setDraft(null);
+    onClose();
+  };
+  const { dialogRef, dialogProps } = useModalDialog({ open, onClose: close });
 
   const normalizedCurrent = normalizeHex(hex);
   const normalizedDraft = normalizeHex(draft ?? hex);
@@ -45,42 +56,35 @@ export function EditColorDialog({
     <dialog
       ref={dialogRef}
       className="edit-color-dialog"
-      aria-labelledby="edit-color-dialog-title"
-      onCancel={(e) => {
-        e.preventDefault(); // we control closing via state
-        onClose();
-      }}
-      onClose={() => {
-        setDraft(null);
-        onClose();
-      }}
-      onClick={(e) => {
-        // Prevent accidental dismiss by clicking the backdrop.
-        if (e.target === e.currentTarget) e.preventDefault();
-      }}
+      aria-labelledby={titleId}
+      {...dialogProps}
     >
       <form
-        method="dialog"
         className="edit-color-dialog__form"
         onSubmit={(e) => {
+          // The dialog closes through `open`, not through a native method, so
+          // the form submits only to hand the draft to the page.
           e.preventDefault();
           if (unchanged) return;
           onSave(normalizedDraft);
         }}
       >
-        <h2 id="edit-color-dialog-title" className="edit-color-dialog__title">
+        <h2 id={titleId} className="edit-color-dialog__title">
           Edit colour {colorNumber}
         </h2>
-        <p className="edit-color-dialog__value" aria-live="polite">
+        <output className="edit-color-dialog__value" htmlFor={inputId}>
           {normalizedDraft}
-        </p>
+        </output>
+        <label className="sr-only" htmlFor={inputId}>
+          Pick colour {colorNumber}
+        </label>
         <ColorInput
-          aria-label={`Pick colour ${colorNumber}`}
+          id={inputId}
           value={normalizedDraft}
           onChange={(value) => setDraft(normalizeHex(value))}
         />
         <div className="edit-color-dialog__actions">
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close}>
             Cancel
           </Button>
           <Button variant="primary" type="submit" disabled={unchanged}>

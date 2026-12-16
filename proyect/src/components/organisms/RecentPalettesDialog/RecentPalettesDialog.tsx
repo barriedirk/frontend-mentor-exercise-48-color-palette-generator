@@ -1,7 +1,8 @@
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useId, useMemo } from "react";
 import type { PaletteFileEntry } from "../../../lib/paletteFile";
 import { Button } from "../../atoms/Button/Button";
 import { RecentPaletteRow } from "../../molecules/RecentPaletteRow/RecentPaletteRow";
+import { useModalDialog } from "../../../lib/modalDialog";
 import "./RecentPalettesDialog.css";
 
 export interface RecentPalettesDialogProps {
@@ -25,8 +26,9 @@ function paletteKey(colors: readonly string[], mode: string): string {
  * The recent-palettes drawer: the newest palettes from the log, newest first,
  * without the one already on screen. It is a native modal `<dialog>` pinned to
  * the inline end, so the browser traps focus, closes it on Escape and, with
- * `closedby="any"`, also on a backdrop click. The log itself lives in state and
- * localStorage; this organism only reads it.
+ * `closedby="any"`, also on a backdrop click (see `useModalDialog`). The log
+ * itself lives in state and localStorage; this organism only reads it, and the
+ * page under it stays in place because scrolling is contained in CSS.
  */
 export function RecentPalettesDialog({
   entries,
@@ -36,7 +38,7 @@ export function RecentPalettesDialog({
   onSelect,
   max = 20,
 }: RecentPalettesDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { dialogRef, dialogProps } = useModalDialog({ open, onClose });
   const titleId = useId();
 
   const rows = useMemo(() => {
@@ -47,34 +49,12 @@ export function RecentPalettesDialog({
       .slice(0, max);
   }, [entries, current, max]);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  // A modal drawer owns the viewport while it is open.
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
-
   return (
     <dialog
       ref={dialogRef}
       className="recent-palettes"
       aria-labelledby={titleId}
-      closedby="any"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClose={onClose}
+      {...dialogProps}
     >
       <div className="recent-palettes__panel">
         <header className="recent-palettes__header">

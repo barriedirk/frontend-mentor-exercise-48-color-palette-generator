@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import type { ColorScale, ScaleStep } from "../../../lib/colorScale";
 import { SCALE_STEPS } from "../../../lib/colorScale";
 import { Button } from "../../atoms/Button/Button";
 import { ScaleRow } from "../../molecules/ScaleRow/ScaleRow";
+import { useModalDialog } from "../../../lib/modalDialog";
 import "./ScalesDialog.css";
 
 export interface ScalesDialogProps {
@@ -25,8 +26,10 @@ export interface ScalesDialogProps {
  * scrollable region. The source colour is step 500, which the hint says.
  *
  * The dialog is a modal `<dialog>`: focus is trapped, Escape closes it, and a
- * backdrop click closes it through `closedby="any"`. The page keeps ownership
- * of the clipboard, so a refused copy cannot show a tick here either.
+ * backdrop click closes it through `closedby="any"` (see `useModalDialog`).
+ * Scrolling stays contained by CSS rather than by locking `body` overflow. The
+ * page keeps ownership of the clipboard, so a refused copy cannot show a tick
+ * here either.
  */
 export function ScalesDialog({
   colors,
@@ -36,7 +39,7 @@ export function ScalesDialog({
   onCopy,
   copiedColor,
 }: ScalesDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { dialogRef, dialogProps } = useModalDialog({ open, onClose });
   const titleId = useId();
   const selectId = useId();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -45,33 +48,12 @@ export function ScalesDialog({
   const activeIndex = Math.min(selectedIndex, lastIndex);
   const active = scales[activeIndex] as ColorScale | undefined;
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
-
   return (
     <dialog
       ref={dialogRef}
       className="scales-dialog"
       aria-labelledby={titleId}
-      closedby="any"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClose={onClose}
+      {...dialogProps}
     >
       <div className="scales-dialog__panel">
         <header className="scales-dialog__header">

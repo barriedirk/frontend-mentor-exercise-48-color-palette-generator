@@ -53,6 +53,22 @@
     color: var(--color-text);
   }
 
+  /* A modal dialog already makes the page inert, but the page can still scroll
+     under the backdrop. Contain the gesture in the dialog and in the backdrop
+     itself instead of hiding `body` overflow, which would drop the scrollbar
+     and shift the layout. `::backdrop` only honours `overscroll-behavior` once
+     it is a scroll container, hence the `overflow: hidden`. Safari does not
+     apply this to non-scrollable containers yet, so it is progressive
+     enhancement; the background is inert either way. */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
   /* Respect the OS setting; the interaction spec's 120/220/380ms timings are
      decoration, not information, so zeroing them loses nothing. */
   @media (prefers-reduced-motion: reduce) {

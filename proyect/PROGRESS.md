@@ -1426,6 +1426,46 @@ Decisiones:
   con `overscroll-behavior` en `dialog`/`::backdrop`, el fallback de `closedby`
   para Safari y los paneles siempre montados con `hidden="until-found"`.
 
+### 6.24 Diálogos uniformes: scroll contenido en CSS y descarte ligero ✅
+
+- **Un solo hook para los tres diálogos.** `lib/modalDialog.ts` (`useModalDialog`)
+  concentra lo que Scales, Recent palettes y Edit colour duplicaban: abrir y
+  cerrar desde `open`, `closedby="any"` y el cableado de `cancel`/`close`. El
+  `cancel` sigue llamando a `preventDefault()` porque el padre es dueño del
+  estado: el diálogo se cierra cuando `open` cambia, no por su cuenta.
+- **El editor deja de bloquear el backdrop.** Antes tenía un `onClick` que
+  anulaba el cierre por clic fuera; ahora se comporta como los otros dos. El
+  borrador no se pierde en ningún camino, porque solo llega a la paleta por
+  Save; Cancel, Escape y el backdrop descartan lo mismo.
+- **Sin `body.style.overflow`.** Los dos `useEffect` que ponían
+  `overflow: hidden` en el body desaparecen. El fondo se contiene en
+  `base.css` con `dialog:modal { overscroll-behavior: contain }` y
+  `dialog::backdrop { overflow: hidden; overscroll-behavior: contain }`, que
+  es lo que pide la guía: evita quitar la barra de scroll, el salto de layout y
+  el `position: sticky` roto. Medido en Chromium y WebKit 27.2: con el diálogo
+  abierto, la rueda sobre el backdrop mueve la página **0 px en Chromium**.
+- **WebKit 27.2 aún no lo aplica en contenedores que no desbordan**, así que
+  allí la página de fondo puede desplazarse bajo el backdrop (el documento ya
+  es `inert`). Se acepta como mejora progresiva, que es la recomendación de la
+  guía; el body-lock antiguo sí lo evitaba, a costa de saltos de scrollbar.
+- **Fallback de `closedby`.** Chrome/Firefox y WebKit 27.2 ya implementan
+  `closedBy`; para los que no, el hook escucha clic en el propio `<dialog>` y
+  cierra solo si las coordenadas caen fuera de su caja. Verificado simulando un
+  navegador sin la propiedad y sin el atributo: clic dentro no cierra, clic en
+  el backdrop sí.
+- **Detalles nativos del editor.** `useId()` para el título, el input y el
+  valor; `<output htmlFor>` sustituye al `<p aria-live>` (rol `status`
+  implícito, anunciado como resultado del control); `<label class="sr-only">`
+  real en vez de `aria-label`; y `method="dialog"` fuera, porque el submit lo
+  intercepta el estado y prometía un cierre nativo que no ocurría.
+- **Stories:** `Dismissible` (atributo `closedby` + `cancel` → `onClose`),
+  `Save` (el `<output>` anuncia el borrador, Save sigue deshabilitado sin
+  cambios y el valor llega a la página). `179 stories`, axe sin violaciones.
+- **`toReversed`/`toSorted` y la story de la página** no entran aquí: los
+  primeros son deuda de estilo y la segunda ya está en §6.23. Queda para otra
+  tanda el test de `palette.test.ts` que depende de `Math.random` y falla con
+  ~1 de cada N semillas por 0.1° de distancia de tono.
+
 ## 7. Nombres reservados
 Estos prefijos pertenecen a la paleta en runtime y **no deben usarse para otra
 cosa**:
